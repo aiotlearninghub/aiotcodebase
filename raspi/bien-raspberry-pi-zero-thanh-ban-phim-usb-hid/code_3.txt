@@ -1,0 +1,1 @@
+pi@raspberrypi:~ $ sudo nano /etc/rc.local

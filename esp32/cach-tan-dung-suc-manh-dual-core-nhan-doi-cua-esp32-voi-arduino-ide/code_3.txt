@@ -1,0 +1,8 @@
+xTaskCreatePinnedToCore(
+      Task1code, /* Hàm thực hiện tác vụ */
+      "Task1",   /* Tên của tác vụ */
+      10000,     /* Kích thước Stack (tính bằng words) */
+      NULL,      /* Tham số đầu vào của task */
+      0,         /* Độ ưu tiên của task (0 là thấp nhất) */
+      &Task1,    /* Task handle để theo dõi */
+      0);        /* Nhân mà tác vụ sẽ chạy (0 hoặc 1) */

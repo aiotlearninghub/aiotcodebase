@@ -1,0 +1,1 @@
+sudo apt install ./code_1.49.1-1600299189_amd64.deb

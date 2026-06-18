@@ -1,0 +1,1 @@
+int value = EEPROM.read(0); // Kết quả sẽ là 9

@@ -1,0 +1,143 @@
+/*
+  Hướng dẫn từ AIOT Learning Hub
+  Gửi Email bằng ESP8266 thông qua SMTP Server
+*/
+
+#include <Arduino.h>
+#if defined(ESP32)
+  #include <WiFi.h>
+#elif defined(ESP8266)
+  #include <ESP8266WiFi.h>
+#endif
+#include <ESP_Mail_Client.h>
+
+#define WIFI_SSID "REPLACE_WITH_YOUR_SSID"
+#define WIFI_PASSWORD "REPLACE_WITH_YOUR_PASSWORD"
+
+/** Host name của SMTP ví dụ smtp.gmail.com */
+#define SMTP_HOST "smtp.gmail.com"
+#define SMTP_PORT 465
+
+/* Thông tin đăng nhập tài khoản gửi */
+#define AUTHOR_EMAIL "your_email@gmail.com"
+#define AUTHOR_PASSWORD "YOUR_APP_PASSWORD" // Mật khẩu ứng dụng 16 ký tự
+
+/* Email người nhận */
+#define RECIPIENT_EMAIL "recipient@gmail.com"
+
+/* Khai báo đối tượng SMTPSession toàn cục */
+SMTPSession smtp;
+
+/* Hàm callback để lấy trạng thái gửi email */
+void smtpCallback(SMTP_Status status);
+
+void setup(){
+  Serial.begin(115200);
+  Serial.println();
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Connecting to Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED){
+    Serial.print(".");
+    delay(300);
+  }
+  Serial.println();
+  Serial.print("Connected with IP: ");
+  Serial.println(WiFi.localIP());
+  Serial.println();
+
+  /* Thiết lập kết nối lại mạng */
+  MailClient.networkReconnect(true);
+
+  /** Bật debug qua Serial port (0: không, 1: cơ bản) */
+  smtp.debug(1);
+
+  /* Gán hàm callback để theo dõi kết quả gửi */
+  smtp.callback(smtpCallback);
+
+  /* Cấu hình phiên làm việc Session_Config */
+  Session_Config config;
+
+  config.server.host_name = SMTP_HOST;
+  config.server.port = SMTP_PORT;
+  config.login.email = AUTHOR_EMAIL;
+  config.login.password = AUTHOR_PASSWORD;
+  config.login.user_domain = "";
+
+  /* Cấu hình thời gian NTP để đóng dấu thời gian email chính xác */
+  config.time.ntp_server = F("pool.ntp.org,time.nist.gov");
+  config.time.gmt_offset = 7; // Múi giờ Việt Nam là GMT+7
+  config.time.day_light_offset = 0;
+
+  /* Khai báo lớp tin nhắn SMTP_Message */
+  SMTP_Message message;
+
+  /* Thiết lập tiêu đề thư */
+  message.sender.name = F("ESP8266 AIOT");
+  message.sender.email = AUTHOR_EMAIL;
+  message.subject = F("ESP Test Email từ AIOT Learning Hub");
+  message.addRecipient(F("Người nhận"), RECIPIENT_EMAIL);
+    
+  /* Gửi tin nhắn dạng văn bản thuần túy (Raw text) */
+  String textMsg = "Chào bạn! Đây là email được gửi tự động từ bo mạch ESP8266 thông qua AIOT Learning Hub.";
+  message.text.content = textMsg.c_str();
+  message.text.charSet = "us-ascii";
+  message.text.transfer_encoding = Content_Transfer_Encoding::enc_7bit;
+
+  /* Nếu muốn gửi HTML, hãy bỏ comment đoạn dưới đây */
+  /* 
+  String htmlMsg = "<div style=\"color:#2f4468;\"><h1>Hello World!</h1><p>- Sent from ESP board via AIOT Learning Hub</p></div>";
+  message.html.content = htmlMsg.c_str();
+  message.html.charSet = "utf-8";
+  message.html.transfer_encoding = Content_Transfer_Encoding::enc_7bit;
+  */
+  
+  message.priority = esp_mail_smtp_priority::esp_mail_smtp_priority_low;
+  message.response.notify = esp_mail_smtp_notify_success | esp_mail_smtp_notify_failure | esp_mail_smtp_notify_delay;
+
+  /* Kết nối tới server */
+  if (!smtp.connect(&config)){
+    ESP_MAIL_PRINTF("Connection error, Status Code: %d, Error Code: %d, Reason: %s", smtp.statusCode(), smtp.errorCode(), smtp.errorReason().c_str());
+    return;
+  }
+
+  if (!smtp.isLoggedIn()){
+    Serial.println("\nChưa đăng nhập được.");
+  }
+  else{
+    if (smtp.isAuthenticated())
+      Serial.println("\nĐăng nhập thành công!");
+    else
+      Serial.println("\nKết nối nhưng không xác thực được.");
+  }
+
+  /* Gửi email và đóng phiên */
+  if (!MailClient.sendMail(&smtp, &message))
+    ESP_MAIL_PRINTF("Error, Status Code: %d, Error Code: %d, Reason: %s", smtp.statusCode(), smtp.errorCode(), smtp.errorReason().c_str());
+}
+
+void loop(){
+}
+
+/* Hàm callback xử lý trạng thái gửi email */
+void smtpCallback(SMTP_Status status){
+  Serial.println(status.info());
+
+  if (status.success()){
+    Serial.println("----------------");
+    ESP_MAIL_PRINTF("Message sent success: %d\n", status.completedCount());
+    ESP_MAIL_PRINTF("Message sent failed: %d\n", status.failedCount());
+    Serial.println("----------------\n");
+
+    for (size_t i = 0; i < smtp.sendingResult.size(); i++)
+    {
+      SMTP_Result result = smtp.sendingResult.getItem(i);
+      ESP_MAIL_PRINTF("Message No: %d\n", i + 1);
+      ESP_MAIL_PRINTF("Status: %s\n", result.completed ? "success" : "failed");
+      ESP_MAIL_PRINTF("Date/Time: %s\n", MailClient.Time.getDateTimeString(result.timestamp, "%B %d, %Y %H:%M:%S").c_str());
+      ESP_MAIL_PRINTF("Recipient: %s\n", result.recipients.c_str());
+      ESP_MAIL_PRINTF("Subject: %s\n", result.subject.c_str());
+    }
+    Serial.println("----------------\n");
+    smtp.sendingResult.clear(); // Xóa kết quả để giải phóng bộ nhớ
+  }
+}

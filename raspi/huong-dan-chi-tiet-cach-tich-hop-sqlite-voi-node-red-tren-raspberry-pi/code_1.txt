@@ -1,0 +1,5 @@
+sudo apt-get install npm
+sudo npm install -g node-red-node-sqlite
+hash -r
+cd ~/.node-red
+npm install node-red-node-sqlite

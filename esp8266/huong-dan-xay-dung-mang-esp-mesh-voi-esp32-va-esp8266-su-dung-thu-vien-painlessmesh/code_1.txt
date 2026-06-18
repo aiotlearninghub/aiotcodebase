@@ -1,0 +1,64 @@
+/*
+  AIOT Learning Hub - Example: Basic painlessMesh Broadcast
+*/
+
+#include "painlessMesh.h"
+
+#define   MESH_PREFIX     "whateverYouLike"
+#define   MESH_PASSWORD   "somethingSneaky"
+#define   MESH_PORT       5555
+
+Scheduler userScheduler; // Điều khiển các tác vụ cá nhân
+painlessMesh  mesh;
+
+// Prototype cho hàm gửi tin nhắn
+void sendMessage() ; 
+
+Task taskSendMessage( TASK_SECOND * 1 , TASK_FOREVER, &sendMessage );
+
+void sendMessage() {
+  String msg = "Hi from node1"; // Thay đổi nội dung này cho mỗi board (node 1, node 2...)
+  msg += mesh.getNodeId();
+  mesh.sendBroadcast( msg );
+  taskSendMessage.setInterval( random( TASK_SECOND * 1, TASK_SECOND * 5 ));
+}
+
+// Callback khi nhận được tin nhắn
+void receivedCallback( uint32_t from, String &msg ) {
+  Serial.printf("startHere: Received from %u msg=%s\n", from, msg.c_str());
+}
+
+// Callback khi có kết nối mới
+void newConnectionCallback(uint32_t nodeId) {
+    Serial.printf("--> startHere: New Connection, nodeId = %u\n", nodeId);
+}
+
+// Callback khi thay đổi kết nối trong mạng
+void changedConnectionCallback() {
+  Serial.printf("Changed connections\n");
+}
+
+// Callback khi đồng bộ thời gian giữa các node
+void nodeTimeAdjustedCallback(int32_t offset) {
+    Serial.printf("Adjusted time %u. Offset = %d\n", mesh.getNodeTime(),offset);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  mesh.setDebugMsgTypes( ERROR | STARTUP );  // Cấu hình thông báo debug
+
+  mesh.init( MESH_PREFIX, MESH_PASSWORD, &userScheduler, MESH_PORT );
+  mesh.onReceive(&receivedCallback);
+  mesh.onNewConnection(&newConnectionCallback);
+  mesh.onChangedConnections(&changedConnectionCallback);
+  mesh.onNodeTimeAdjusted(&nodeTimeAdjustedCallback);
+
+  userScheduler.addTask( taskSendMessage );
+  taskSendMessage.enable();
+}
+
+void loop() {
+  // Cập nhật mesh và chạy scheduler
+  mesh.update();
+}

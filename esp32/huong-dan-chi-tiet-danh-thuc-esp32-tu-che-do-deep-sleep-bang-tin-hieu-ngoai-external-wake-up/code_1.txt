@@ -1,0 +1,51 @@
+/*
+  Deep Sleep with External Wake Up (ext0)
+  Hướng dẫn bởi AIOT Learning Hub
+*/
+#include "driver/rtc_io.h"
+
+#define BUTTON_PIN_BITMASK(GPIO) (1ULL << GPIO) 
+#define USE_EXT0_WAKEUP          1               // 1 = EXT0 wakeup, 0 = EXT1 wakeup
+#define WAKEUP_GPIO              GPIO_NUM_33     
+
+RTC_DATA_ATTR int bootCount = 0;
+
+void print_wakeup_reason() {
+  esp_sleep_wakeup_cause_t wakeup_reason;
+  wakeup_reason = esp_sleep_get_wakeup_cause();
+
+  switch (wakeup_reason) {
+    case ESP_SLEEP_WAKEUP_EXT0:     Serial.println("Wakeup caused by external signal using RTC_IO"); break;
+    case ESP_SLEEP_WAKEUP_EXT1:     Serial.println("Wakeup caused by external signal using RTC_CNTL"); break;
+    case ESP_SLEEP_WAKEUP_TIMER:    Serial.println("Wakeup caused by timer"); break;
+    case ESP_SLEEP_WAKEUP_TOUCHPAD: Serial.println("Wakeup caused by touchpad"); break;
+    case ESP_SLEEP_WAKEUP_ULP:      Serial.println("Wakeup caused by ULP program"); break;
+    default:                        Serial.printf("Wakeup was not caused by deep sleep: %d\n", wakeup_reason); break;
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000); 
+
+  ++bootCount;
+  Serial.println("Boot number: " + String(bootCount));
+  print_wakeup_reason();
+
+#if USE_EXT0_WAKEUP
+  esp_sleep_enable_ext0_wakeup(WAKEUP_GPIO, 1);  // Đánh thức khi chân GPIO lên mức CAO (High)
+  rtc_gpio_pullup_dis(WAKEUP_GPIO);
+  rtc_gpio_pulldown_en(WAKEUP_GPIO);
+#else 
+  esp_sleep_enable_ext1_wakeup_io(BUTTON_PIN_BITMASK(WAKEUP_GPIO), ESP_EXT1_WAKEUP_ANY_HIGH);
+  rtc_gpio_pulldown_en(WAKEUP_GPIO);
+  rtc_gpio_pullup_dis(WAKEUP_GPIO);
+#endif
+
+  Serial.println("Going to sleep now");
+  esp_deep_sleep_start();
+}
+
+void loop() {
+  // Loop sẽ không bao giờ được chạy trong chế độ Deep Sleep
+}

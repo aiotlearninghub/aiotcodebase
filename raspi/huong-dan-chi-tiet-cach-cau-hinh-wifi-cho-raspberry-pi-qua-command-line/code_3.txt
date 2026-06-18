@@ -1,0 +1,4 @@
+network={
+    ssid="YOUR-SSID"
+    psk="YOUR-SSID-PASSWORD"
+}

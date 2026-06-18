@@ -1,0 +1,4 @@
+// Ví dụ lấy giá trị đồng bộ
+int intValue = Database.get<int>(aClient, "/test/int");
+float floatValue = Database.get<float>(aClient, "/test/float");
+String stringValue = Database.get<String>(aClient, "/test/string");

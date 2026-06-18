@@ -1,0 +1,2 @@
+if(!request->authenticate(http_username, http_password))
+    return request->requestAuthentication();

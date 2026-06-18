@@ -1,0 +1,21 @@
+/* 
+ * Hướng dẫn từ AIOT Learning Hub
+ */
+ 
+#include <SoftwareSerial.h>
+
+// Thiết lập kết nối serial với module GPS (RX=4, TX=3)
+SoftwareSerial ss(4, 3);
+
+void setup(){
+  Serial.begin(9600);
+  ss.begin(9600);
+}
+
+void loop(){
+  while (ss.available() > 0){
+    // Đọc byte dữ liệu từ GPS và gửi lên Serial Monitor
+    byte gpsData = ss.read();
+    Serial.write(gpsData);
+  }
+}

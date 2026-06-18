@@ -1,0 +1,50 @@
+/*********
+  AIOT Learning Hub - ESP32 LoRa Tutorial
+*********/
+
+#include <SPI.h>
+#include <LoRa.h>
+
+// Định nghĩa các chân sử dụng cho mô-đun thu phát
+#define ss 5
+#define rst 14
+#define dio0 2
+
+void setup() {
+  // Khởi tạo Serial Monitor
+  Serial.begin(115200);
+  while (!Serial);
+  Serial.println("LoRa Receiver");
+
+  // Cấu hình chân cho mô-đun LoRa
+  LoRa.setPins(ss, rst, dio0);
+  
+  // Đảm bảo tần số trùng với thiết bị gửi (Ví dụ: 868E6)
+  while (!LoRa.begin(868E6)) {
+    Serial.println(".");
+    delay(500);
+  }
+
+   // Sync Word phải trùng khớp tuyệt đối với bên gửi
+  LoRa.setSyncWord(0xF3);
+  Serial.println("LoRa Initializing OK!");
+}
+
+void loop() {
+  // Kiểm tra xem có gói tin nào được nhận không
+  int packetSize = LoRa.parsePacket();
+  if (packetSize) {
+    // Có gói tin gửi đến
+    Serial.print("Received packet '");
+
+    // Đọc nội dung gói tin
+    while (LoRa.available()) {
+      String LoRaData = LoRa.readString();
+      Serial.print(LoRaData); 
+    }
+
+    // In ra chỉ số RSSI của gói tin
+    Serial.print("' with RSSI ");
+    Serial.println(LoRa.packetRssi());
+  }
+}

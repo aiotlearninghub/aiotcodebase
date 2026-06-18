@@ -1,0 +1,1 @@
+nano take_photo.py

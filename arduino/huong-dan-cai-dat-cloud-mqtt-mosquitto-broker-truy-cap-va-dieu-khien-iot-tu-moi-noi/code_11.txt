@@ -1,0 +1,5 @@
+listener 1883 localhost
+listener 8883
+certfile /etc/letsencrypt/live/yourdomain.com/cert.pem
+cafile /etc/letsencrypt/live/yourdomain.com/chain.pem
+keyfile /etc/letsencrypt/live/yourdomain.com/privkey.pem

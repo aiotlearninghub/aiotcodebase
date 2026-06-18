@@ -1,0 +1,38 @@
+/* 
+ * Dự án: Cảm biến độ nghiêng điều khiển LED
+ * Hướng dẫn bởi AIOT Learning Hub
+ */
+ 
+int ledPin = 12;         
+int sensorPin = 4;
+int sensorValue;
+int lastTiltState = HIGH;   // trạng thái đọc trước đó từ cảm biến độ nghiêng
+    
+// Các biến sau dùng kiểu long vì thời gian tính bằng miligiây sẽ tăng rất nhanh
+long lastDebounceTime = 0;  // lần cuối cùng chân đầu ra bị thay đổi
+long debounceDelay = 50;    // thời gian chống rung; tăng giá trị này nếu LED bị nhấp nháy
+
+void setup(){
+  pinMode(sensorPin, INPUT);
+  digitalWrite(sensorPin, HIGH); // Kích hoạt điện trở kéo lên nội bộ (Internal Pull-up)
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600);
+}
+ 
+void loop(){
+  sensorValue = digitalRead(sensorPin);
+
+  // Nếu trạng thái switch thay đổi do nhiễu hoặc do nghiêng:
+  if (sensorValue == lastTiltState) {
+    // reset bộ đếm thời gian chống rung
+    lastDebounceTime = millis();
+  } 
+  if ((millis() - lastDebounceTime) > debounceDelay) {
+    // Nếu trạng thái ổn định lâu hơn thời gian delay, ghi nhận đó là trạng thái thật:
+    lastTiltState = sensorValue;
+  }
+  digitalWrite(ledPin, lastTiltState);
+
+  Serial.println(sensorValue);
+  delay(500);
+}

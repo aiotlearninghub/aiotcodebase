@@ -1,0 +1,58 @@
+/***************************************************************************
+  Thư viện dành cho cảm biến nhiệt độ & áp suất BMP3XX. 
+  Được thiết kế để hoạt động với Adafruit BMP388 Breakout.
+  Hướng dẫn chi tiết tại AIOT Learning Hub.
+ ***************************************************************************/
+
+#include <Wire.h>
+#include <SPI.h>
+#include <Adafruit_Sensor.h>
+#include "Adafruit_BMP3XX.h"
+
+#define BMP_SCK 14
+#define BMP_MISO 12
+#define BMP_MOSI 13
+#define BMP_CS 15
+
+// Thay đổi giá trị này theo áp suất mực nước biển tại vị trí của bạn để đo độ cao chính xác hơn
+#define SEALEVELPRESSURE_HPA (1013.25)
+
+Adafruit_BMP3XX bmp;
+
+void setup() {
+  Serial.begin(115200);
+  while (!Serial);
+  Serial.println("Kiểm tra BMP388 / BMP390 từ AIOT Learning Hub");
+
+  if (!bmp.begin_I2C()) {   // Chế độ I2C phần cứng
+    Serial.println("Không tìm thấy cảm biến BMP3, vui lòng kiểm tra lại dây nối!");
+    while (1);
+  }
+
+  // Cấu hình Oversampling và bộ lọc IIR
+  bmp.setTemperatureOversampling(BMP3_OVERSAMPLING_8X);
+  bmp.setPressureOversampling(BMP3_OVERSAMPLING_4X);
+  bmp.setIIRFilterCoeff(BMP3_IIR_FILTER_COEFF_3);
+  bmp.setOutputDataRate(BMP3_ODR_50_HZ);
+}
+
+void loop() {
+  if (! bmp.performReading()) {
+    Serial.println("Đọc dữ liệu thất bại :(");
+    return;
+  }
+  Serial.print("Nhiệt độ = ");
+  Serial.print(bmp.temperature);
+  Serial.println(" *C");
+
+  Serial.print("Áp suất = ");
+  Serial.print(bmp.pressure / 100.0);
+  Serial.println(" hPa");
+
+  Serial.print("Độ cao ước tính = ");
+  Serial.print(bmp.readAltitude(SEALEVELPRESSURE_HPA));
+  Serial.println(" m");
+
+  Serial.println();
+  delay(2000);
+}

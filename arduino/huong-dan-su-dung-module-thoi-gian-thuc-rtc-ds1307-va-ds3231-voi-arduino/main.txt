@@ -1,0 +1,95 @@
+// Được cung cấp bởi AIOT Learning Hub
+
+#include "Wire.h"
+#define DS3231_I2C_ADDRESS 0x68
+
+// Chuyển đổi số thập phân bình thường sang BCD (Binary Coded Decimal)
+byte decToBcd(byte val){
+  return( (val/10*16) + (val%10) );
+}
+
+// Chuyển đổi từ BCD sang số thập phân bình thường
+byte bcdToDec(byte val){
+  return( (val/16*10) + (val%16) );
+}
+
+void setup(){
+  Wire.begin();
+  Serial.begin(9600);
+  
+  // BƯỚC 1: Thiết lập thời gian ban đầu tại đây
+  // Thứ tự: giây, phút, giờ, ngày trong tuần, ngày trong tháng, tháng, năm
+  setDS3231time(30,42,16,5,13,10,16); 
+}
+
+void setDS3231time(byte second, byte minute, byte hour, byte dayOfWeek, byte dayOfMonth, byte month, byte year){
+  // Gửi dữ liệu thời gian đến DS3231
+  Wire.beginTransmission(DS3231_I2C_ADDRESS);
+  Wire.write(0x0E); // Chọn register
+  Wire.write(0b00011100); // Write register bitmap, bit 7 là /EOS
+  Wire.write(decToBcd(second)); // Set giây
+  Wire.write(decToBcd(minute)); // Set phút
+  Wire.write(decToBcd(hour));   // Set giờ
+  Wire.write(decToBcd(dayOfWeek)); // Set ngày trong tuần (1=Chủ Nhật, 7=Thứ Bảy)
+  Wire.write(decToBcd(dayOfMonth)); // Set ngày trong tháng (1 đến 31)
+  Wire.write(decToBcd(month));   // Set tháng
+  Wire.write(decToBcd(year));    // Set năm (0 đến 99)
+  Wire.endTransmission();
+}
+
+void readDS3231time(byte *second, byte *minute, byte *hour, byte *dayOfWeek, byte *dayOfMonth, byte *month, byte *year){
+  Wire.beginTransmission(DS3231_I2C_ADDRESS);
+  Wire.write(0); // Đặt con trỏ register của DS3231 về 00h
+  Wire.endTransmission();
+  
+  Wire.requestFrom(DS3231_I2C_ADDRESS, 7);
+  // Yêu cầu 7 byte dữ liệu từ DS3231 bắt đầu từ register 00h
+  *second = bcdToDec(Wire.read() & 0x7f);
+  *minute = bcdToDec(Wire.read());
+  *hour = bcdToDec(Wire.read() & 0x3f);
+  *dayOfWeek = bcdToDec(Wire.read());
+  *dayOfMonth = bcdToDec(Wire.read());
+  *month = bcdToDec(Wire.read());
+  *year = bcdToDec(Wire.read());
+}
+
+void displayTime(){
+  byte second, minute, hour, dayOfWeek, dayOfMonth, month, year;
+  // Lấy dữ liệu từ DS3231
+  readDS3231time(&second, &minute, &hour, &dayOfWeek, &dayOfMonth, &month, &year);
+  
+  // Gửi dữ liệu ra Serial Monitor
+  Serial.print(hour, DEC);
+  Serial.print(":");
+  if (minute < 10){
+    Serial.print("0");
+  }
+  Serial.print(minute, DEC);
+  Serial.print(":");
+  if (second < 10){
+    Serial.print("0");
+  }
+  Serial.print(second, DEC);
+  Serial.print(" ");
+  Serial.print(dayOfMonth, DEC);
+  Serial.print("/");
+  Serial.print(month, DEC);
+  Serial.print("/");
+  Serial.print(year, DEC);
+  Serial.print(" Day of week: ");
+  
+  switch(dayOfWeek){
+    case 1: Serial.println("Sunday"); break;
+    case 2: Serial.println("Monday"); break;
+    case 3: Serial.println("Tuesday"); break;
+    case 4: Serial.println("Wednesday"); break;
+    case 5: Serial.println("Thursday"); break;
+    case 6: Serial.println("Friday"); break;
+    case 7: Serial.println("Saturday"); break;
+  }
+}
+
+void loop(){
+  displayTime(); // Hiển thị dữ liệu RTC lên Serial Monitor
+  delay(1000);   // Cập nhật mỗi giây một lần
+}

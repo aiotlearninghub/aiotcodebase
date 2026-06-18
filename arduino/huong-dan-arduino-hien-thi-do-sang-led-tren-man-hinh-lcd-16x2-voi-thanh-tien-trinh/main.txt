@@ -1,0 +1,75 @@
+/* 
+ Tài liệu hướng dẫn từ AIOT Learning Hub
+ Dự án: Hiển thị độ sáng LED trên LCD 16x2 với thanh tiến trình
+*/
+
+// Khai báo thư viện LiquidCrystal
+#include <LiquidCrystal.h>
+
+// Khởi tạo thư viện với các chân giao tiếp (RS, E, D4, D5, D6, D7)
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+
+int potPin = A0;       // Chân Analog A0 đọc giá trị từ biến trở điều chỉnh độ sáng
+int ledPin = 6;        // Chân Digital 6 (PWM) để điều khiển LED
+int potValue = 0;      // Biến lưu giá trị đọc được từ biến trở
+int brightness = 0;    // Biến chuyển đổi giá trị sang mức độ sáng (0-255)
+int pBari = 0;         // Biến tính toán độ dài thanh tiến trình
+int i = 0;             // Biến cho vòng lặp for
+
+// Định nghĩa ký tự đặc biệt để tạo thanh tiến trình (Progress Bar)
+byte pBar[8] = {
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+  B11111,
+};
+
+void setup() {
+  // Thiết lập chân LED là OUTPUT
+  pinMode(ledPin, OUTPUT); 
+  
+  // Khởi tạo màn hình LCD với 16 cột và 2 hàng
+  lcd.begin(16, 2);
+  
+  // In thông báo chào mừng ban đầu lên LCD
+  lcd.print(" LED Brightness");
+  
+  // Tạo ký tự tùy chỉnh cho thanh tiến trình ở vị trí index 0
+  lcd.createChar(0, pBar);
+}
+
+void loop() {
+  // Xóa màn hình để cập nhật giá trị mới
+  lcd.clear();
+  
+  // In tiêu đề lên hàng 1
+  lcd.print(" LED Brightness");
+  
+  // Đặt con trỏ tại cột 0, hàng 2 (index từ 0)
+  lcd.setCursor(0, 1);
+  
+  // Đọc giá trị analog từ biến trở (giá trị từ 0 đến 1023)
+  potValue = analogRead(potPin);        
+  
+  // Chuyển đổi giá trị potValue sang mức độ sáng cho LED (0-255) bằng hàm map()
+  brightness = map(potValue, 0, 1024, 0, 255); 
+  
+  // Xuất tín hiệu PWM ra chân ledPin để điều chỉnh độ sáng thực tế của LED
+  analogWrite(ledPin, brightness); 
+  
+  // Chuyển đổi giá trị độ sáng sang số lượng ký tự hiển thị trên thanh tiến trình (0-17)
+  pBari = map(brightness, 0, 255, 0, 17);
+  
+  // Vòng lặp để in các ký tự đặc biệt tạo thành thanh tiến trình
+  for (i = 0; i < pBari; i++)
+  {
+    lcd.setCursor(i, 1);   
+    lcd.write(byte(0));  
+  }
+  
+  // Tạm dừng 750ms để tránh màn hình bị nhấp nháy quá nhanh
+  delay(750);        
+}

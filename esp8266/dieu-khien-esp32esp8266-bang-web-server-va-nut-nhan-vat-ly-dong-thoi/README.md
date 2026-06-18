@@ -1,0 +1,22 @@
+# Điều Khiển ESP32/ESP8266 Bằng Web Server Và Nút Nhấn Vật Lý Đồng Thời
+
+> Bài giảng từ [AIOT Learning Hub](https://aiotlearninghub.com)
+
+**Phân loại:** `esp8266`
+
+## Liên kết bài viết
+
+https://aiotlearninghub.com/lecture/dieu-khien-esp32esp8266-bang-web-server-va-nut-nhan-vat-ly-dong-thoi
+
+## Mô tả
+
+**Tác giả:** Admin AIOT  
+**Danh mục:** STEM & AI
+
+## Danh mục
+
+STEM & AI
+
+---
+
+_Mã nguồn được trích xuất tự động từ bài viết gốc. Vui lòng tham khảo bài viết để biết hướng dẫn lắp ráp và sơ đồ mạch đầy đủ._

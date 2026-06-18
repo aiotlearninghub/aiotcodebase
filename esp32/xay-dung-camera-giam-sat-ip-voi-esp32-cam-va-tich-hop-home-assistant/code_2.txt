@@ -1,0 +1,6 @@
+type: picture
+image: 'http://192.168.1.91/'
+tap_action:
+  action: none
+hold_action:
+  action: none

@@ -1,0 +1,2 @@
+sudo systemctl restart mosquitto
+sudo systemctl status mosquitto

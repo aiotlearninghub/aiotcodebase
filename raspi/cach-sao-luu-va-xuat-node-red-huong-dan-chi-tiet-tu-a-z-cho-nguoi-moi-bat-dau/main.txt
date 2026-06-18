@@ -1,0 +1,1 @@
+[{"id":"b9884d5c.5211e","type":"inject","z":"2a15e348.a7c6dc","name":"","topic":"","payload":"hi","payloadType":"str","repeat":"","crontab":"","once":false,"x":294,"y":123,"wires":[["cb6af000.5a3e6"]]},{"id":"cb6af000.5a3e6","type":"debug","z":"2a15e348.a7c6dc","name":"","active":true,"console":"false","complete":"false","x":447,"y":123,"wires":[]}]

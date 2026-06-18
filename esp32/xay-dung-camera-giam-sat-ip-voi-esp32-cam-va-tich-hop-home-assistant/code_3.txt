@@ -1,0 +1,3 @@
+<div style="margin-bottom: 10px;">
+  <img src="http://YOUR-ESP32-CAM-IP-ADDRESS" width="650px">
+</div>

@@ -1,0 +1,3 @@
+In function ‘void setup()’:
+ScanNetworks:52: error: ‘class WiFiClass’ has no member named ‘firmwareVersion’
+String fv = WiFi.firmwareVersion();

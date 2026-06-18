@@ -1,0 +1,21 @@
+#include "FS.h"
+#include "SD.h"
+#include "SPI.h"
+
+#define SCK  17
+#define MISO  19
+#define MOSI  23
+#define CS    5
+
+SPIClass spi = SPIClass(VSPI);
+
+void setup(){
+  Serial.begin(115200);
+  spi.begin(SCK, MISO, MOSI, CS);
+
+  if (!SD.begin(CS, spi, 80000000)) {
+    Serial.println("Card Mount Failed");
+    return;
+  }
+  // ... (các phần còn lại tương tự như code trên)
+}

@@ -1,0 +1,73 @@
+/*
+Simple Deep Sleep with Timer Wake Up
+=====================================
+ESP32 cung cấp chế độ ngủ sâu để tiết kiệm điện hiệu quả, một yếu tố quan trọng cho ứng dụng IoT.
+Trong chế độ này, CPU, hầu hết RAM và tất cả các ngoại vi kỹ thuật số chạy bằng APB_CLK đều bị tắt.
+Các phần duy nhất vẫn hoạt động là: Bộ điều khiển RTC, ngoại vi RTC và bộ nhớ RTC.
+
+Đoạn mã này hiển thị cách ngủ sâu cơ bản với timer để đánh thức và cách lưu trữ dữ liệu trong 
+bộ nhớ RTC để sử dụng sau khi khởi động lại.
+*/
+
+#define uS_TO_S_FACTOR 1000000ULL /* Hệ số chuyển đổi từ micro giây sang giây */
+#define TIME_TO_SLEEP  5          /* Thời gian ESP32 sẽ ngủ (tính bằng giây) */
+
+RTC_DATA_ATTR int bootCount = 0;
+
+/*
+Hàm in ra lý do tại sao ESP32 thức dậy từ chế độ ngủ
+*/
+void print_wakeup_reason() {
+  esp_sleep_wakeup_cause_t wakeup_reason;
+
+  wakeup_reason = esp_sleep_get_wakeup_cause();
+
+  switch (wakeup_reason) {
+    case ESP_SLEEP_WAKEUP_EXT0:     Serial.println("Wakeup caused by external signal using RTC_IO"); break;
+    case ESP_SLEEP_WAKEUP_EXT1:     Serial.println("Wakeup caused by external signal using RTC_CNTL"); break;
+    case ESP_SLEEP_WAKEUP_TIMER:    Serial.println("Wakeup caused by timer"); break;
+    case ESP_SLEEP_WAKEUP_TOUCHPAD: Serial.println("Wakeup caused by touchpad"); break;
+    case ESP_SLEEP_WAKEUP_ULP:      Serial.println("Wakeup caused by ULP program"); break;
+    default:                        Serial.printf("Wakeup was not caused by deep sleep: %d\n", wakeup_reason); break;
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);  // Chờ một chút để mở Serial Monitor
+
+  // Tăng số lần khởi động và in ra mỗi khi reboot
+  ++bootCount;
+  Serial.println("Boot number: " + String(bootCount));
+
+  // In lý do đánh thức ESP32
+  print_wakeup_reason();
+
+  /*
+  Bước 1: Cấu hình nguồn đánh thức
+  Chúng ta thiết lập ESP32 thức dậy sau mỗi 5 giây
+  */
+  esp_sleep_enable_timer_wakeup(TIME_TO_SLEEP * uS_TO_S_FACTOR);
+  Serial.println("Setup ESP32 to sleep for every " + String(TIME_TO_SLEEP) + " Seconds");
+
+  /*
+  Bước 2: Quyết định ngoại vi nào tắt/mở (Tùy chọn)
+  Mặc định, ESP32 sẽ tự động tắt các ngoại vi không cần thiết.
+  Dòng dưới đây ví dụ về cách tắt tất cả ngoại vi RTC trong khi ngủ.
+  */
+  //esp_deep_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_OFF);
+  //Serial.println("Configured all RTC Peripherals to be powered down in sleep");
+
+  /*
+  Bước 3: Bắt đầu đi vào chế độ ngủ sâu.
+  Nếu không cung cấp nguồn đánh thức mà gọi hàm này, chip sẽ ngủ mãi mãi trừ khi reset cứng.
+  */
+  Serial.println("Going to sleep now");
+  Serial.flush();
+  esp_deep_sleep_start();
+  Serial.println("This will never be printed");
+}
+
+void loop() {
+  // Hàm này sẽ không bao giờ được gọi vì ESP32 đã ngủ trong setup()
+}

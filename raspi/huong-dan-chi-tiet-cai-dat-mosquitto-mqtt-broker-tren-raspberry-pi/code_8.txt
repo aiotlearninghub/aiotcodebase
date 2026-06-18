@@ -1,0 +1,1 @@
+sudo mosquitto_passwd -c /etc/mosquitto/passwd sara

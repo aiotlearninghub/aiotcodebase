@@ -1,0 +1,8 @@
+# Cập nhật danh sách gói và nâng cấp hệ thống
+sudo apt update && sudo apt upgrade -y
+
+# Cài đặt Mosquitto Broker và công cụ client
+sudo apt install -y mosquitto mosquitto-clients
+
+# Thiết lập tự động khởi động cùng máy chủ
+sudo systemctl enable mosquitto.service

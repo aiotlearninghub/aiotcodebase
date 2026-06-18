@@ -1,0 +1,55 @@
+// Example testing sketch for various DHT humidity/temperature sensors
+// Written by ladyada, public domain
+
+#include "DHT.h"
+
+#define DHTPIN 2     // Chân dữ liệu kết nối với chân D2 của Arduino
+
+// Bỏ comment loại cảm biến bạn đang sử dụng!
+#define DHTTYPE DHT11   // Nếu dùng DHT 11 
+//#define DHTTYPE DHT22   // Nếu dùng DHT 22  (AM2302)
+//#define DHTTYPE DHT21   // Nếu dùng DHT 21 (AM2301)
+
+// Khởi tạo đối tượng DHT
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600); 
+  Serial.println("DHTxx test!");
+ 
+  dht.begin();
+}
+
+void loop() {
+  // Đợi vài giây giữa các lần đo để đảm bảo tính chính xác
+  delay(2000);
+
+  // Đọc độ ẩm
+  float h = dht.readHumidity();
+  // Đọc nhiệt độ theo độ C
+  float t = dht.readTemperature();
+  // Đọc nhiệt độ theo độ F
+  float f = dht.readTemperature(true);
+  
+  // Kiểm tra xem có lỗi đọc dữ liệu hay không
+  if (isnan(h) || isnan(t) || isnan(f)) {
+    Serial.println("Failed to read from DHT sensor!");
+    return;
+  }
+
+  // Tính toán chỉ số nhiệt độ cảm nhận (Heat Index)
+  // Lưu ý: hàm này yêu cầu giá trị nhiệt độ bằng độ F và độ ẩm
+  float hi = dht.computeHeatIndex(f, h);
+
+  Serial.print("Humidity: "); 
+  Serial.print(h);
+  Serial.print(" %\t");
+  Serial.print("Temperature: "); 
+  Serial.print(t);
+  Serial.print(" *C ");
+  Serial.print(f);
+  Serial.print(" *F\t");
+  Serial.print("Heat index: ");
+  Serial.print(hi);
+  Serial.println(" *F");
+}

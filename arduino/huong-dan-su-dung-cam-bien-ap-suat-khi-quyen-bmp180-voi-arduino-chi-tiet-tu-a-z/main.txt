@@ -1,0 +1,98 @@
+/* 
+ * Hướng dẫn lập trình cảm biến BMP180 cung cấp bởi AIOT Learning Hub
+ * Sketch này hướng dẫn cách sử dụng thư viện SFE_BMP180 để đọc giá trị áp suất và nhiệt độ.
+ */
+
+#include <SFE_BMP180.h>
+#include <Wire.h>
+
+// Tạo một đối tượng SFE_BMP180 tên là "pressure"
+SFE_BMP180 pressure;
+
+// THAY ĐỔI GIÁ TRỊ NÀY: Độ cao hiện tại của bạn tính bằng mét (ví dụ: Hà Nội khoảng 10-20m)
+#define ALTITUDE 1655.0 
+
+void setup()
+{
+  Serial.begin(9600);
+  Serial.println("REBOOT");
+
+  // Khởi tạo cảm biến và lấy các giá trị hiệu chuẩn lưu trên thiết bị
+  if (pressure.begin())
+    Serial.println("BMP180 init success");
+  else
+  {
+    Serial.println("BMP180 init fail\n\n");
+    while(1); // Dừng chương trình nếu khởi tạo thất bại
+  }
+}
+
+void loop()
+{
+  char status;
+  double T,P,p0,a;
+
+  Serial.println();
+  Serial.print("provided altitude: ");
+  Serial.print(ALTITUDE,0);
+  Serial.print(" meters, ");
+  Serial.print(ALTITUDE*3.28084,0);
+  Serial.println(" feet");
+  
+  // Bước 1: Phải đo nhiệt độ trước khi đọc áp suất
+  status = pressure.startTemperature();
+  if (status != 0)
+  {
+    delay(status);
+
+    status = pressure.getTemperature(T);
+    if (status != 0)
+    {
+      Serial.print("temperature: ");
+      Serial.print(T,2);
+      Serial.print(" deg C, ");
+      Serial.print((9.0/5.0)*T+32.0,2);
+      Serial.println(" deg F");
+      
+      // Bước 2: Bắt đầu đo áp suất (Tham số 3 là độ phân giải cao nhất)
+      status = pressure.startPressure(3);
+      if (status != 0)
+      {
+        delay(status);
+
+        status = pressure.getPressure(P,T);
+        if (status != 0)
+        {
+          // In áp suất tuyệt đối
+          Serial.print("absolute pressure: ");
+          Serial.print(P,2);
+          Serial.print(" mb, ");
+          Serial.print(P*0.0295333727,2);
+          Serial.println(" inHg");
+
+          // Tính áp suất tương đối (mực nước biển) dựa trên độ cao cung cấp
+          p0 = pressure.sealevel(P,ALTITUDE); 
+          Serial.print("relative (sea-level) pressure: ");
+          Serial.print(p0,2);
+          Serial.print(" mb, ");
+          Serial.print(p0*0.0295333727,2);
+          Serial.println(" inHg");
+
+          // Tính toán độ cao dựa trên áp suất đo được và áp suất cơ sở
+          a = pressure.altitude(P,p0);
+          Serial.print("computed altitude: ");
+          Serial.print(a,0);
+          Serial.print(" meters, ");
+          Serial.print(a*3.28084,0);
+          Serial.println(" feet");
+        }
+        else Serial.println("error retrieving pressure measurement\n");
+      }
+      else Serial.println("error starting pressure measurement\n");
+    }
+    else Serial.println("error retrieving temperature measurement\n");
+  }
+  else Serial.println("error starting temperature measurement\n");
+
+  delay(5000);  // Đợi 5 giây cho lần đọc tiếp theo
+}

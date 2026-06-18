@@ -1,0 +1,12 @@
+// Dự án Blink - Đèn LED nhấp nháy cơ bản
+void setup() {
+  // Thiết lập chân số 13 là đầu ra (OUTPUT)
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(13, HIGH);   // Bật đèn LED (cấp điện 5V)
+  delay(1000);              // Chờ trong 1 giây (1000ms)
+  digitalWrite(13, LOW);    // Tắt đèn LED (ngắt điện 0V)
+  delay(1000);              // Chờ trong 1 giây
+}

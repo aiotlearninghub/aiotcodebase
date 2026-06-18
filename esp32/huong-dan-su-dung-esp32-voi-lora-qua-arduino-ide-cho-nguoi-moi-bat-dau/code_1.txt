@@ -1,0 +1,50 @@
+/*********
+  AIOT Learning Hub - ESP32 LoRa Tutorial
+*********/
+
+#include <SPI.h>
+#include <LoRa.h>
+
+// Định nghĩa các chân sử dụng cho mô-đun thu phát
+#define ss 5
+#define rst 14
+#define dio0 2
+
+int counter = 0;
+
+void setup() {
+  // Khởi tạo Serial Monitor
+  Serial.begin(115200);
+  while (!Serial);
+  Serial.println("LoRa Sender");
+
+  // Cấu hình chân cho mô-đun LoRa
+  LoRa.setPins(ss, rst, dio0);
+  
+  // Thay thế giá trị trong LoRa.begin() tùy theo tần số khu vực của bạn
+  // 433E6 cho Châu Á, 868E6 cho Châu Âu, 915E6 cho Bắc Mỹ
+  while (!LoRa.begin(868E6)) { 
+    Serial.println(".");
+    delay(500);
+  }
+
+   // Cài đặt Sync Word (0xF3) để khớp với thiết bị nhận
+   // Điều này giúp bạn không nhận nhầm tin nhắn từ các thiết bị LoRa khác xung quanh
+  LoRa.setSyncWord(0xF3);
+  Serial.println("LoRa Initializing OK!");
+}
+
+void loop() {
+  Serial.print("Sending packet: ");
+  Serial.println(counter);
+
+  // Bắt đầu gửi gói tin LoRa
+  LoRa.beginPacket();
+  LoRa.print("hello ");
+  LoRa.print(counter);
+  LoRa.endPacket();
+
+  counter++;
+
+  delay(10000); // Gửi mỗi 10 giây
+}

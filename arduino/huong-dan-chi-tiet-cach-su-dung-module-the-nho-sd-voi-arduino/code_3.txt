@@ -1,0 +1,8 @@
+File dataFile = SD.open("data.txt");
+
+if (dataFile) {
+  while (dataFile.available()) {
+    Serial.write(dataFile.read());
+  }
+  dataFile.close();
+}

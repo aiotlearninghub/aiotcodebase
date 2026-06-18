@@ -1,0 +1,1 @@
+pi@raspberry:~ $ sudo apt-get install <tên_ứng_dụng>

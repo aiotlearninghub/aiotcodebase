@@ -1,0 +1,2 @@
+WiFi.mode(WIFI_AP);
+WiFi.softAP("Tên_Wifi_Của_Bạn", "MatKhau_It_Nhat_8KyTu");

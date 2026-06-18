@@ -1,0 +1,60 @@
+// Ví dụ kiểm tra cho các cảm biến nhiệt độ/độ ẩm DHT khác nhau được viết bởi ladyada
+// YÊU CẦU các thư viện sau:
+// - DHT Sensor Library: Adafruit DHT
+// - Adafruit Unified Sensor Lib: Adafruit_Sensor
+
+#include "DHT.h"
+
+#define DHTPIN 4     // Chân Digital kết nối với cảm biến DHT
+//#define DHTTYPE DHT11   // Mở comment nếu dùng DHT 11
+#define DHTTYPE DHT22   // Mở comment nếu dùng DHT 22 (AM2302), AM2321
+//#define DHTTYPE DHT21   // Mở comment nếu dùng DHT 21 (AM2301)
+
+// Kết nối chân 1 (bên trái) của cảm biến với +5V hoặc 3.3V
+// Kết nối chân 2 của cảm biến với chân DHTPIN đã định nghĩa ở trên
+// Kết nối chân 4 (bên phải) của cảm biến với GROUND (GND)
+// Sử dụng điện trở 10K từ chân 2 (dữ liệu) lên chân 1 (nguồn)
+
+// Khởi tạo đối tượng DHT
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("Kiểm tra cảm biến DHTxx!"));
+
+  dht.begin();
+}
+
+void loop() {
+  // Đợi vài giây giữa các lần đo (đặc biệt quan trọng với DHT22)
+  delay(2000);
+
+  // Việc đọc nhiệt độ hoặc độ ẩm mất khoảng 250 mili giây!
+  float h = dht.readHumidity();
+  // Đọc nhiệt độ theo độ C (mặc định)
+  float t = dht.readTemperature();
+  // Đọc nhiệt độ theo độ F (isFahrenheit = true)
+  float f = dht.readTemperature(true);
+
+  // Kiểm tra xem có giá trị nào bị lỗi không (NaN - Not a Number)
+  if (isnan(h) || isnan(t) || isnan(f)) {
+    Serial.println(F("Lỗi đọc dữ liệu từ cảm biến DHT!"));
+    return;
+  }
+
+  // Tính toán chỉ số nhiệt độ cảm nhận (Heat Index) theo độ F và độ C
+  float hif = dht.computeHeatIndex(f, h);
+  float hic = dht.computeHeatIndex(t, h, false);
+
+  Serial.print(F("Độ ẩm: "));
+  Serial.print(h);
+  Serial.print(F("%  Nhiệt độ: "));
+  Serial.print(t);
+  Serial.print(F("°C "));
+  Serial.print(f);
+  Serial.print(F("°F  Chỉ số nhiệt: "));
+  Serial.print(hic);
+  Serial.print(F("°C "));
+  Serial.print(hif);
+  Serial.println(F("°F"));
+}

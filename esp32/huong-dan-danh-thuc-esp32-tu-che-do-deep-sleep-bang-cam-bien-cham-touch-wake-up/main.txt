@@ -1,0 +1,98 @@
+/*
+Deep Sleep with Touch Wake Up
+=====================================
+Mã nguồn này minh họa cách sử dụng Deep Sleep với cảm biến chạm 
+làm nguồn đánh thức và cách lưu trữ dữ liệu trong bộ nhớ RTC 
+để sử dụng sau mỗi lần khởi động lại.
+
+ESP32 có thể kích hoạt nhiều điểm chạm làm nguồn đánh thức.
+Tuy nhiên, ESP32-S2 và ESP32-S3 chỉ hỗ trợ 1 điểm chạm duy nhất.
+*/
+
+#if CONFIG_IDF_TARGET_ESP32
+#define THRESHOLD 40   /* Giá trị càng cao, độ nhạy càng tăng */
+#else                  // Cho ESP32-S2 và ESP32-S3 + mặc định cho các chip khác
+#define THRESHOLD 5000 /* Giá trị càng thấp, độ nhạy càng tăng */
+#endif
+
+RTC_DATA_ATTR int bootCount = 0; // Lưu trữ trong bộ nhớ RTC để không bị mất khi ngủ sâu
+touch_pad_t touchPin;
+
+/*
+Hàm in ra lý do khiến ESP32 thức dậy từ chế độ ngủ
+*/
+void print_wakeup_reason() {
+  esp_sleep_wakeup_cause_t wakeup_reason;
+
+  wakeup_reason = esp_sleep_get_wakeup_cause();
+
+  switch (wakeup_reason) {
+    case ESP_SLEEP_WAKEUP_EXT0:     Serial.println("Thức dậy do tín hiệu ngoài sử dụng RTC_IO"); break;
+    case ESP_SLEEP_WAKEUP_EXT1:     Serial.println("Thức dậy do tín hiệu ngoài sử dụng RTC_CNTL"); break;
+    case ESP_SLEEP_WAKEUP_TIMER:    Serial.println("Thức dậy do bộ hẹn giờ (Timer)"); break;
+    case ESP_SLEEP_WAKEUP_TOUCHPAD: Serial.println("Thức dậy do cảm biến chạm (Touchpad)"); break;
+    case ESP_SLEEP_WAKEUP_ULP:      Serial.println("Thức dậy do chương trình ULP"); break;
+    default:                        Serial.printf("Thức dậy không phải do Deep Sleep: %d\n", wakeup_reason); break;
+  }
+}
+
+/*
+Hàm in ra chính xác chân Touch nào đã kích hoạt đánh thức
+*/
+void print_wakeup_touchpad() {
+  touchPin = (touch_pad_t) esp_sleep_get_touchpad_wakeup_status();
+
+#if CONFIG_IDF_TARGET_ESP32
+  switch (touchPin) {
+    case 0:  Serial.println("Phát hiện chạm trên GPIO 4"); break;
+    case 1:  Serial.println("Phát hiện chạm trên GPIO 0"); break;
+    case 2:  Serial.println("Phát hiện chạm trên GPIO 2"); break;
+    case 3:  Serial.println("Phát hiện chạm trên GPIO 15"); break;
+    case 4:  Serial.println("Phát hiện chạm trên GPIO 13"); break;
+    case 5:  Serial.println("Phát hiện chạm trên GPIO 12"); break;
+    case 6:  Serial.println("Phát hiện chạm trên GPIO 14"); break;
+    case 7:  Serial.println("Phát hiện chạm trên GPIO 27"); break;
+    case 8:  Serial.println("Phát hiện chạm trên GPIO 33"); break;
+    case 9:  Serial.println("Phát hiện chạm trên GPIO 32"); break;
+    default: Serial.println("Không phải thức dậy do touchpad"); break;
+  }
+#else
+  if (touchPin < TOUCH_PAD_MAX) {
+    Serial.printf("Phát hiện chạm trên GPIO %d\n", touchPin);
+  } else {
+    Serial.println("Không phải thức dậy do touchpad");
+  }
+#endif
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000); // Chờ mở Serial Monitor
+
+  // Tăng số lần boot và in ra mỗi khi khởi động lại
+  ++bootCount;
+  Serial.println("Số lần khởi động (Boot number): " + String(bootCount));
+
+  // In lý do thức dậy
+  print_wakeup_reason();
+  print_wakeup_touchpad();
+
+#if CONFIG_IDF_TARGET_ESP32
+  // Thiết lập đánh thức trên Touch Pad 3 và 7 (GPIO 15 + GPIO 27)
+  touchSleepWakeUpEnable(T3, THRESHOLD);
+  touchSleepWakeUpEnable(T7, THRESHOLD);
+
+#else  // Dành cho ESP32-S2 + ESP32-S3
+  // Thiết lập đánh thức trên Touch Pad 3 (GPIO 3)
+  touchSleepWakeUpEnable(T3, THRESHOLD);
+#endif
+
+  // Đi ngủ ngay bây giờ
+  Serial.println("Đang đi vào chế độ Deep Sleep...");
+  esp_deep_sleep_start();
+  Serial.println("Dòng này sẽ không bao giờ được in ra");
+}
+
+void loop() {
+  // Vùng này sẽ không bao giờ được thực thi vì thiết bị đã ngủ sâu
+}

@@ -1,0 +1,5 @@
+brew install python2
+python --version
+pip --version
+pip install virtualenv
+virtualenv --version

@@ -1,0 +1,23 @@
+/*********
+  Hướng dẫn bởi AIOT Learning Hub
+*********/
+
+#include <Arduino.h>
+
+#define LED 2 // Đèn LED tích hợp trên board NodeMCU thường ở chân GPIO 2
+
+void setup() {
+  // Khởi tạo giao tiếp Serial với tốc độ 115200 baud
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH); // Bật LED (tùy board có thể là LOW để bật)
+  Serial.println("LED is on");
+  delay(1000);
+  
+  digitalWrite(LED, LOW);  // Tắt LED
+  Serial.println("LED is off");
+  delay(1000);
+}

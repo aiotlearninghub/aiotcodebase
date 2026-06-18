@@ -1,0 +1,11 @@
+// Hàm lấy thời gian epoch hiện tại
+unsigned long getTime() {
+  time_t now;
+  struct tm timeinfo;
+  if (!getLocalTime(&timeinfo)) {
+    // Serial.println("Không thể lấy được thời gian");
+    return(0);
+  }
+  time(&now);
+  return now;
+}

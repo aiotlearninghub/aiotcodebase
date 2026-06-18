@@ -1,0 +1,84 @@
+/* 
+ * Dự án điều khiển LED RGB qua Bluetooth
+ * Tài liệu hướng dẫn cung cấp bởi AIOT Learning Hub
+ */
+
+#define max_char 12
+char message[max_char];    // lưu trữ thông điệp nhận được
+char r_char;               // đọc từng ký tự một
+byte index = 0;            // vị trí trong mảng
+int i;
+
+int redPin = 11;     // Chân Red RGB -> D11
+int greenPin = 10;   // Chân Green RGB -> D10
+int bluePin = 9;     // Chân Blue RGB -> D9
+
+int redValue = 255;     
+int greenValue = 255;   
+int blueValue = 255;    
+
+String redTempValue;     
+String greenTempValue;   
+String blueTempValue;     
+
+int flag = 0;
+char currentColor;  
+
+void setup() {
+  pinMode(redPin, OUTPUT);
+  pinMode(bluePin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  // khởi tạo truyền thông serial ở tốc độ 9600 bps:
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Trong khi đang đọc tin nhắn từ Bluetooth
+  while(Serial.available() > 0){
+    flag = 0;
+    // Tin nhắn có thể dài tối đa 12 ký tự
+    if(index < (max_char-1)){         
+      r_char = Serial.read();      // Đọc một ký tự
+      message[index] = r_char;     // Lưu ký tự vào mảng message
+      if(r_char=='R'){
+         currentColor = 'R';
+         redTempValue = "";
+      }
+      else if(r_char=='G'){
+         currentColor = 'G';
+         greenTempValue = "";
+      }
+      else if(r_char=='B'){
+         currentColor = 'B';
+         blueTempValue = "";
+      }
+      if(currentColor == 'R' && r_char!='R'){
+         redTempValue += r_char;
+      }
+      else if(currentColor == 'G' && r_char!='G'){
+         greenTempValue += r_char;
+      }
+      else if(currentColor == 'B' && r_char!='B'){
+         blueTempValue += r_char;
+      }
+      index++;                     // Tăng vị trí index
+      message[index] = '\0';       // Xóa vị trí cuối cùng
+   }
+ }
+ 
+ if(flag == 0){
+   // Đối với LED Common Anode, dùng 255 trừ đi giá trị để điều khiển độ sáng
+   analogWrite(redPin, 255-redTempValue.toInt());
+   analogWrite(greenPin, 255-greenTempValue.toInt());
+   analogWrite(bluePin, 255-blueTempValue.toInt());
+   
+   Serial.println(message);
+   flag=1;
+       for(i=0; i<12; i++){
+      message[i] = '\0';
+    } 
+    // reset index về 0
+    index=0;  
+ }
+
+}

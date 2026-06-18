@@ -1,0 +1,58 @@
+<?php
+
+/*
+  AIOT Learning Hub
+  Chi tiết dự án tại AIOT Learning Hub
+  
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files.
+*/
+
+// Địa chỉ Email nhận thông báo
+$email_address = "your-email@gmail.com"; 
+
+// Mã API Key để bảo mật. Phải khớp với mã trong code Arduino
+$api_key_value = "tPmAT5Ab3j7F9";
+
+$api_key = $value1 = $value2 = $value3 = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $api_key = test_input($_POST["api_key"]);
+    if($api_key == $api_key_value) {
+        $value1 = test_input($_POST["value1"]);
+        $value2 = test_input($_POST["value2"]);
+        $value3 = test_input($_POST["value3"]);
+        
+        // Nội dung email
+        $email_msg = "Temperature: " . $value1 . "ºC\nHumidity: " . $value2 . "%\nPressure: " . $value3 . "hPa";
+        
+        // Tự động xuống dòng nếu nội dung quá dài (trên 70 ký tự)
+        $email_msg = wordwrap($email_msg, 70);
+        
+        /* Gỡ comment đoạn dưới đây nếu muốn thiết lập ngưỡng thông báo
+        if($value1 < 24.0){
+            echo "Temperature below threshold, don't send email";
+            exit;
+        }*/
+        
+        // Gửi email với hàm mail(địa chỉ nhận, tiêu đề, nội dung)
+        mail($email_address, "[NEW] ESP BME280 Readings", $email_msg);
+        
+        echo "Email sent";
+    }
+    else {
+        echo "Wrong API Key provided.";
+    }
+
+}
+else {
+    echo "No data posted with HTTP POST.";
+}
+
+function test_input($data) {
+    $data = trim($data);
+    $data = stripslashes($data);
+    $data = htmlspecialchars($data);
+    return $data;
+}
+?>

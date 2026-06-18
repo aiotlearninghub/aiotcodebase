@@ -1,0 +1,36 @@
+/*********
+  Hướng dẫn từ AIOT Learning Hub
+  Dựa trên ví dụ của thư viện Dallas Temperature
+*********/
+
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// Dây dữ liệu được kết nối với chân kỹ thuật số 4 của Arduino
+#define ONE_WIRE_BUS 4
+
+// Thiết lập một instance oneWire để giao tiếp với các thiết bị OneWire
+OneWire oneWire(ONE_WIRE_BUS);
+
+// Truyền tham chiếu oneWire cho cảm biến Dallas Temperature 
+DallasTemperature sensors(&oneWire);
+
+void setup(void)
+{
+  // Bắt đầu giao tiếp Serial để theo dõi kết quả
+  Serial.begin(9600);
+  // Khởi động thư viện
+  sensors.begin();
+}
+
+void loop(void){ 
+  // Yêu cầu tất cả các thiết bị trên bus gửi dữ liệu nhiệt độ
+  sensors.requestTemperatures(); 
+  
+  Serial.print("Celsius temperature: ");
+  // Sử dụng getTempCByIndex(0) để lấy nhiệt độ của cảm biến đầu tiên tìm thấy
+  Serial.print(sensors.getTempCByIndex(0)); 
+  Serial.print(" - Fahrenheit temperature: ");
+  Serial.println(sensors.getTempFByIndex(0));
+  delay(1000);
+}

@@ -1,0 +1,18 @@
+/*********
+  Hướng dẫn bởi AIOT Learning Hub
+*********/
+
+int pin = 2;
+
+void setup() {
+  // Khởi tạo GPIO 2 là đầu ra (output)
+  pinMode(pin, OUTPUT);
+}
+
+// Vòng lặp chạy liên tục mãi mãi
+void loop() {
+  digitalWrite(pin, HIGH);   // Bật đèn LED (mức điện áp CAO)
+  delay(1000);               // Chờ 1 giây
+  digitalWrite(pin, LOW);    // Tắt đèn LED (mức điện áp THẤP)
+  delay(1000);               // Chờ 1 giây
+}

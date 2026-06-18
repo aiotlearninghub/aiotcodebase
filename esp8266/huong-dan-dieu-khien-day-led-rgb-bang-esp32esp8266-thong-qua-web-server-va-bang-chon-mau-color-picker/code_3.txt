@@ -1,0 +1,7 @@
+pos1 = header.indexOf('r');
+pos2 = header.indexOf('g');
+pos3 = header.indexOf('b');
+pos4 = header.indexOf('&');
+redString = header.substring(pos1+1, pos2);
+greenString = header.substring(pos2+1, pos3);
+blueString = header.substring(pos3+1, pos4);

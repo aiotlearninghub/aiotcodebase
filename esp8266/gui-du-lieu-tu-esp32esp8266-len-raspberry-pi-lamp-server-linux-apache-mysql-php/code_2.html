@@ -1,0 +1,64 @@
+<?php
+
+/*
+  Hướng dẫn bởi AIOT Learning Hub
+*/
+
+$servername = "localhost";
+
+// THAY THẾ bằng tên Database của bạn
+$dbname = "esp_data";
+// THAY THẾ bằng Username của database
+$username = "root";
+// THAY THẾ bằng Password của database
+$password = "YOUR_USER_PASSWORD";
+
+// API Key để bảo mật, phải khớp với giá trị trong code ESP32/ESP8266
+$api_key_value = "tPmAT5Ab3j7F9";
+
+$api_key= $sensor = $location = $value1 = $value2 = $value3 = "";
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $api_key = test_input($_POST["api_key"]);
+    if($api_key == $api_key_value) {
+        $sensor = test_input($_POST["sensor"]);
+        $location = test_input($_POST["location"]);
+        $value1 = test_input($_POST["value1"]);
+        $value2 = test_input($_POST["value2"]);
+        $value3 = test_input($_POST["value3"]);
+        
+        // Tạo kết nối MySQL
+        $conn = new mysqli($servername, $username, $password, $dbname);
+        // Kiểm tra kết nối
+        if ($conn->connect_error) {
+            die("Kết nối thất bại: " . $conn->connect_error);
+        } 
+        
+        $sql = "INSERT INTO SensorData (sensor, location, value1, value2, value3)
+        VALUES ('" . $sensor . "', '" . $location . "', '" . $value1 . "', '" . $value2 . "', '" . $value3 . "')";
+        
+        if ($conn->query($sql) === TRUE) {
+            echo "Bản ghi mới đã được tạo thành công";
+        } 
+        else {
+            echo "Lỗi: " . $sql . "<br>" . $conn->error;
+        }
+    
+        $conn->close();
+    }
+    else {
+        echo "API Key không chính xác.";
+    }
+
+}
+else {
+    echo "Không có dữ liệu được gửi qua HTTP POST.";
+}
+
+function test_input($data) {
+    $data = trim($data);
+    $data = stripslashes($data);
+    $data = htmlspecialchars($data);
+    return $data;
+}
+?>

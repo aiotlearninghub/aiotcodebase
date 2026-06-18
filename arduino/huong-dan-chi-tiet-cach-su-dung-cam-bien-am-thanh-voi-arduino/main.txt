@@ -1,0 +1,26 @@
+/*
+ * Được chia sẻ bởi AIOT Learning Hub
+ * Dự án: Đèn LED cảm ứng âm thanh đơn giản
+*/
+
+int ledPin=13;
+int sensorPin=7;
+boolean val =0;
+
+void setup(){
+  pinMode(ledPin, OUTPUT);
+  pinMode(sensorPin, INPUT);
+  Serial.begin (9600);
+}
+  
+void loop (){
+  val =digitalRead(sensorPin);
+  Serial.println (val);
+  // Khi cảm biến phát hiện tín hiệu vượt ngưỡng, LED sẽ sáng
+  if (val==HIGH) {
+    digitalWrite(ledPin, HIGH);
+  }
+  else {
+    digitalWrite(ledPin, LOW);
+  }
+}

@@ -1,0 +1,30 @@
+/*
+  Dự án giám sát cửa sử dụng Công tắc từ (Reed Switch)
+  Tài liệu hướng dẫn chi tiết tại: AIOT Learning Hub
+*/
+
+int ledOpen = 8;      // Chân điều khiển LED đỏ (Cửa mở)
+int ledClose = 10;    // Chân điều khiển LED xanh (Cửa đóng)
+int switchReed = 6;   // Chân đọc tín hiệu từ công tắc từ
+
+void setup() {
+  pinMode(ledOpen, OUTPUT);
+  pinMode(ledClose, OUTPUT);
+  pinMode(switchReed, INPUT);
+  Serial.begin(9600); // Khởi tạo giao tiếp Serial để theo dõi trên máy tính
+}
+
+void loop() {
+  // Đọc trạng thái từ công tắc từ
+  if (digitalRead(switchReed) == HIGH) {
+    digitalWrite(ledOpen, LOW);   // Tắt LED đỏ
+    digitalWrite(ledClose, HIGH); // Bật LED xanh
+    Serial.println("Your Door is Closed"); // Thông báo cửa đóng
+  } 
+  else {
+    digitalWrite(ledOpen, HIGH);  // Bật LED đỏ
+    digitalWrite(ledClose, LOW);  // Tắt LED xanh
+    Serial.println("Your Door is Open");   // Thông báo cửa mở
+  }
+  delay(1); // Chờ một khoảng thời gian ngắn trước khi lặp lại
+}

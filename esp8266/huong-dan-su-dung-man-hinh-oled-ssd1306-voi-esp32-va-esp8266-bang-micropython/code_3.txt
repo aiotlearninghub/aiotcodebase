@@ -1,0 +1,4 @@
+nhiet_do = 25.5
+chuoi_hiển_thi = str(nhiet_do)
+oled.text("Temp: " + chuoi_hiển_thi, 0, 0)
+oled.show()

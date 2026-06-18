@@ -1,0 +1,9 @@
+File file = LittleFS.open("/report.txt", "r");
+if (file) {
+  SMTP_Attachment attachment;
+  attachment.descr = "Báo cáo hệ thống";
+  attachment.mime = "text/plain";
+  attachment.filename = "report.txt";
+  attachment.stream = &file; 
+  message.addAttachment(attachment);
+}

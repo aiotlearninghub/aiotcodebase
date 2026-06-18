@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><body style="font-family: Arial, sans-serif;">
+<?php
+/*
+  AIOT Learning Hub - Hiển thị dữ liệu từ MySQL
+*/
+
+$servername = "localhost";
+
+// THAY THẾ bằng tên Database của bạn
+$dbname = "REPLACE_WITH_YOUR_DATABASE_NAME";
+// THAY THẾ bằng User Database
+$username = "REPLACE_WITH_YOUR_USERNAME";
+// THAY THẾ bằng mật khẩu Database
+$password = "REPLACE_WITH_YOUR_PASSWORD";
+
+// Tạo kết nối
+$conn = new mysqli($servername, $username, $password, $dbname);
+// Kiểm tra kết nối
+if ($conn->connect_error) {
+    die("Kết nối thất bại: " . $conn->connect_error);
+} 
+
+$sql = "SELECT id, sensor, location, value1, value2, value3, reading_time FROM SensorData ORDER BY id DESC";
+
+echo '<table border="1" cellspacing="5" cellpadding="5">
+      <tr style="background-color: #eee;"> 
+        <td>ID</td> 
+        <td>Sensor</td> 
+        <td>Location</td> 
+        <td>Value 1</td> 
+        <td>Value 2</td>
+        <td>Value 3</td> 
+        <td>Timestamp</td> 
+      </tr>';
+ 
+if ($result = $conn->query($sql)) {
+    while ($row = $result->fetch_assoc()) {
+        echo '<tr> 
+                <td>' . $row["id"] . '</td> 
+                <td>' . $row["sensor"] . '</td> 
+                <td>' . $row["location"] . '</td> 
+                <td>' . $row["value1"] . '</td> 
+                <td>' . $row["value2"] . '</td>
+                <td>' . $row["value3"] . '</td> 
+                <td>' . $row["reading_time"] . '</td> 
+              </tr>';
+    }
+    $result->free();
+}
+
+$conn->close();
+?> 
+</table>
+</body>
+</html>

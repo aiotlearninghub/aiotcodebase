@@ -1,0 +1,2 @@
+lcd.setCursor(0, 0);
+lcd.write(0); // Hiển thị ký tự đặc biệt ở vị trí 0

@@ -1,0 +1,2 @@
+WiFi.disconnect();
+   WiFi.begin(ssid, password);

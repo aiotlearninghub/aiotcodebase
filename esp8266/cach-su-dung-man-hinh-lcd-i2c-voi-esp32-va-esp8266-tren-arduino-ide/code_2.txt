@@ -1,0 +1,34 @@
+/*********
+  Hướng dẫn từ AIOT Learning Hub
+*********/
+
+#include <LiquidCrystal_I2C.h>
+
+// Cấu hình số cột và số hàng của LCD
+int lcdColumns = 16;
+int lcdRows = 2;
+
+// Thiết lập địa chỉ I2C, số cột và số hàng (Thay 0x27 bằng địa chỉ bạn tìm được)
+LiquidCrystal_I2C lcd(0x27, lcdColumns, lcdRows);  
+
+void setup(){
+  // Khởi tạo LCD
+  lcd.init();
+  // Bật đèn nền
+  lcd.backlight();
+}
+
+void loop(){
+  // Đặt con trỏ tại cột 0, hàng 0
+  lcd.setCursor(0, 0);
+  // In thông điệp
+  lcd.print("Hello, World!");
+  delay(1000);
+  // Xóa màn hình để in tin nhắn mới
+  lcd.clear();
+  // Đặt con trỏ tại cột 0, hàng 1
+  lcd.setCursor(0,1);
+  lcd.print("Hello, World!");
+  delay(1000);
+  lcd.clear(); 
+}

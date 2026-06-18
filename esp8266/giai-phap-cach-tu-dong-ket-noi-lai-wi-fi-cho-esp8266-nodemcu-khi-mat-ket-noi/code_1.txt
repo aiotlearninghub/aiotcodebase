@@ -1,0 +1,14 @@
+void initWiFi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi ..");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print('.');
+    delay(1000);
+  }
+  Serial.println(WiFi.localIP());
+  
+  // Kích hoạt tự động kết nối lại khi mất tín hiệu
+  WiFi.setAutoReconnect(true);
+  WiFi.persistent(true);
+}

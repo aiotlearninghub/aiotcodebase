@@ -1,0 +1,3 @@
+mkdir web-server
+cd web-server
+nano app.py

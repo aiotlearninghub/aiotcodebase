@@ -1,0 +1,10 @@
+# Khai báo biến
+sensor_name = "DHT22"
+temperature = 25.678
+humidity = 60
+
+# Định dạng chuỗi bằng toán tử %
+message = "Cảm biến: %s | Nhiệt độ: %.2f°C | Độ ẩm: %d%%" % (sensor_name, temperature, humidity)
+
+print(message)
+# Kết quả: Cảm biến: DHT22 | Nhiệt độ: 25.68°C | Độ ẩm: 60%

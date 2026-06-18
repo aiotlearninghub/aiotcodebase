@@ -1,0 +1,62 @@
+/* 
+  Project: Username and Password Auto Filler
+  Hướng dẫn bởi: AIOT Learning Hub
+  Dựa trên ý tưởng mô phỏng bàn phím USB HID
+*/
+ 
+// Bao gồm thư viện Bounce để xử lý hiện tượng dội phím
+#include <Bounce.h>
+
+// Tạo các đối tượng Bounce cho mỗi nút nhấn (Pin, khoảng thời gian debounce tính bằng ms)
+Bounce button3 = Bounce(3, 10);  
+Bounce button4 = Bounce(4, 10);  
+Bounce button5 = Bounce(5, 10);  
+
+void setup() { 
+  // Thiết lập các chân nút nhấn là INPUT_PULLUP
+  pinMode(3, INPUT_PULLUP);
+  pinMode(4, INPUT_PULLUP);
+  pinMode(5, INPUT_PULLUP);
+} 
+
+void loop() {
+  // Cập nhật trạng thái cho tất cả các nút nhấn liên tục trong vòng lặp
+  button3.update();
+  button4.update();
+  button5.update();
+  
+  // Khi nút nhấn thứ nhất (Pin 3) được nhấn
+  if (button3.fallingEdge()) {
+    Keyboard.print("usermame_1"); // Thay bằng tên đăng nhập của bạn
+    Keyboard.set_key1(KEY_TAB);
+    Keyboard.send_now();
+    Keyboard.print("password_1"); // Thay bằng mật khẩu của bạn
+    Keyboard.set_key1(KEY_ENTER);
+    Keyboard.send_now();
+  }
+
+  // Khi nút nhấn thứ hai (Pin 4) được nhấn
+  if (button4.fallingEdge()) {
+    Keyboard.print("usermame_2"); // Thay bằng tên đăng nhập của bạn
+    Keyboard.set_key1(KEY_TAB);
+    Keyboard.send_now();
+    Keyboard.print("password_2"); // Thay bằng mật khẩu của bạn
+    Keyboard.set_key1(KEY_ENTER);
+    Keyboard.send_now();
+  }
+  
+  // Khi nút nhấn thứ ba (Pin 5) được nhấn
+  if (button5.fallingEdge()) {
+    Keyboard.print("usermame_3"); // Thay bằng tên đăng nhập của bạn
+    Keyboard.set_key1(KEY_TAB);
+    Keyboard.send_now();
+    Keyboard.print("password_3"); // Thay bằng mật khẩu của bạn
+    Keyboard.set_key1(KEY_ENTER);
+    Keyboard.send_now();
+  }
+  
+  // Giải phóng tất cả các phím để tránh tình trạng kẹt phím ảo
+  Keyboard.set_modifier(0);
+  Keyboard.set_key1(0);
+  Keyboard.send_now();
+}

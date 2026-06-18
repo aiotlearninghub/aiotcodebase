@@ -1,0 +1,3 @@
+http:
+  # Bỏ comment dòng dưới đây để thêm mật khẩu
+  api_password: MAT_KHAU_CUA_BAN

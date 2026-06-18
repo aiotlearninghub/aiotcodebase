@@ -1,0 +1,4 @@
+>>> a = 6             # Kiểu int
+>>> b = 95.32         # Kiểu float
+>>> c = 'Hello World!' # Kiểu str
+>>> d = True          # Kiểu bool

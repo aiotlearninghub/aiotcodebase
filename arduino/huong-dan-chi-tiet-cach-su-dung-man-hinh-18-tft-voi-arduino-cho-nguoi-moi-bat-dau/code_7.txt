@@ -1,0 +1,1 @@
+logo = TFTscreen.loadImage("ten_anh_cua_ban.bmp");

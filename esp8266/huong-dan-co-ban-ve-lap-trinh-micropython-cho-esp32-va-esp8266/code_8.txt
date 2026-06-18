@@ -1,0 +1,6 @@
+if <biểu_thức_1>:
+  <lệnh_1>
+elif <biểu_thức_2>:
+  <lệnh_2>
+else:
+  <lệnh_n>

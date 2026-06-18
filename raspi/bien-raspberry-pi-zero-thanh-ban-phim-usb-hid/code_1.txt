@@ -1,0 +1,3 @@
+pi@raspberrypi:~ $ echo "dtoverlay=dwc2" | sudo tee -a /boot/config.txt
+pi@raspberrypi:~ $ echo "dwc2" | sudo tee -a /etc/modules
+pi@raspberrypi:~ $ sudo echo "libcomposite" | sudo tee -a /etc/modules

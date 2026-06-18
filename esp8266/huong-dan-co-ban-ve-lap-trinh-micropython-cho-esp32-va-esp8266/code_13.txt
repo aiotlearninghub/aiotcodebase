@@ -1,0 +1,6 @@
+>>> person1 = Person()
+>>> person1.name = "Rui"
+>>> person1.age = 25
+>>> person1.country = "Portugal"
+>>> person1.description()
+# Kết quả: Rui is 25 years old and he is from Portugal.

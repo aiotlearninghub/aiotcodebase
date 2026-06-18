@@ -1,0 +1,40 @@
+/* 
+  Tất cả tài nguyên cho dự án này được cung cấp bởi:
+  AIOT Learning Hub
+*/
+
+int redPin = 3;     // Chân điều khiển màu Đỏ -> D3
+int greenPin = 5;   // Chân điều khiển màu Xanh lá -> D5
+int bluePin = 6;    // Chân điều khiển màu Xanh dương -> D6
+
+int potRed = A0;     // Biến trở điều khiển màu Đỏ -> A0
+int potGreen = A1;   // Biến trở điều khiển màu Xanh lá -> A1
+int potBlue = A2;    // Biến trở điều khiển màu Xanh dương -> A2
+
+void setup() {
+  pinMode(redPin, OUTPUT);
+  pinMode(bluePin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  
+  pinMode(potRed, INPUT); 
+  pinMode(potGreen, INPUT); 
+  pinMode(potBlue, INPUT); 
+}
+
+void loop() {
+  // Đọc giá trị từ biến trở (0-1023) và chuyển đổi sang giá trị PWM (0-255)
+  
+  // --- DÀNH CHO LED RGB COMMON ANODE ---
+  analogWrite(redPin, 255-(255./1023.)*analogRead(potRed));
+  analogWrite(greenPin, 255-(255./1023.)*analogRead(potGreen));
+  analogWrite(bluePin, 255-(255./1023.)*analogRead(potBlue));
+ 
+  // --- DÀNH CHO LED RGB COMMON CATHODE (Bỏ comment đoạn dưới và comment đoạn trên nếu dùng loại này) ---
+  /*
+  analogWrite(redPin, (255./1023.)*analogRead(potRed));
+  analogWrite(greenPin, (255./1023.)*analogRead(potGreen));
+  analogWrite(bluePin, (255./1023.)*analogRead(potBlue));
+  */
+  
+  delay(10);
+}

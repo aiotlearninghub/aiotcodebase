@@ -1,0 +1,2 @@
+sudo apt-get update
+# Sau đó cài đặt công cụ streamer tương ứng

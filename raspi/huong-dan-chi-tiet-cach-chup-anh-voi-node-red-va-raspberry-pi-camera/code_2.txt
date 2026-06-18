@@ -1,0 +1,1 @@
+sudo npm install -g node-red-contrib-camerapi

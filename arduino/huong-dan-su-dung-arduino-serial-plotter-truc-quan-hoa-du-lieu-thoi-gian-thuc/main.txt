@@ -1,0 +1,36 @@
+// Example testing sketch for various DHT humidity/temperature sensors
+// Written by ladyada modified by Rui Santos
+
+#include "DHT.h"
+
+#define DHTPIN 2     // Chân dữ liệu nối với pin 2 của Arduino
+
+// Chọn loại cảm biến bạn đang sử dụng!
+#define DHTTYPE DHT11   // DHT 11 
+//#define DHTTYPE DHT22   // DHT 22  (AM2302)
+//#define DHTTYPE DHT21   // DHT 21 (AM2301)
+
+// Khởi tạo cảm biến DHT cho Arduino chạy 16mhz thông thường
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600); 
+  Serial.println("DHTxx test!");
+  dht.begin();  
+}
+
+void loop() {
+  // Đọc nhiệt độ dưới dạng độ C
+  float t = dht.readTemperature();
+  
+  // Kiểm tra nếu việc đọc dữ liệu thất bại và thoát sớm để thử lại.
+  if (isnan(t)) {
+    return;
+  } 
+
+  // In giá trị nhiệt độ ra công cụ Arduino Plotter Tool
+  Serial.println(t);
+
+   // Đợi một khoảng thời gian ngắn giữa các lần đo.
+  delay(10);
+}

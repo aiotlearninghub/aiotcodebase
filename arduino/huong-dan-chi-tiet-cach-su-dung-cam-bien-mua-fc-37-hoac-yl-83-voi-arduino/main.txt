@@ -1,0 +1,36 @@
+/*
+  Hướng dẫn thực hành cảm biến mưa tại AIOT Learning Hub
+*/
+
+int rainPin = A0;      // Chân đọc tín hiệu Analog từ cảm biến
+int greenLED = 6;      // Chân kết nối LED Xanh (Trời khô)
+int redLED = 7;        // Chân kết nối LED Đỏ (Trời mưa)
+// Bạn có thể thay đổi giá trị ngưỡng này để điều chỉnh độ nhạy
+int thresholdValue = 500;
+
+void setup(){
+  pinMode(rainPin, INPUT);
+  pinMode(greenLED, OUTPUT);
+  pinMode(redLED, OUTPUT);
+  digitalWrite(greenLED, LOW);
+  digitalWrite(redLED, LOW);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Đọc giá trị đầu vào từ chân analog 0:
+  int sensorValue = analogRead(rainPin);
+  Serial.print(sensorValue);
+  
+  if(sensorValue < thresholdValue){
+    Serial.println(" - Tình trạng: Trời đang mưa (Wet)");
+    digitalWrite(greenLED, LOW);
+    digitalWrite(redLED, HIGH); // Bật LED Đỏ cảnh báo
+  }
+  else {
+    Serial.println(" - Tình trạng: Trời khô ráo (Dry)");
+    digitalWrite(greenLED, HIGH); // Bật LED Xanh
+    digitalWrite(redLED, LOW);
+  }
+  delay(500);
+}

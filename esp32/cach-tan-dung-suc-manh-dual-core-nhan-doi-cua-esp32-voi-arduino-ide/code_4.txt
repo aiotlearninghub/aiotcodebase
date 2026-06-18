@@ -1,0 +1,6 @@
+void Task1code( void * parameter) {
+  for(;;) {
+    // Mã xử lý cho tác vụ 1 - Vòng lặp vô hạn
+    (...)
+  }
+}

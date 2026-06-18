@@ -1,0 +1,28 @@
+/*
+  Ví dụ về cách sử dụng thư viện BH1750. 
+  Mẫu này khởi tạo đối tượng BH1750 với chế độ đo liên tục cao và in giá trị ánh sáng mỗi giây.
+*/
+
+#include <Wire.h>
+#include <BH1750.h>
+
+BH1750 lightMeter;
+
+void setup(){
+  Serial.begin(9600);
+
+  // Khởi tạo giao tiếp I2C
+  Wire.begin();
+  
+  lightMeter.begin();
+
+  Serial.println("Khởi động cảm biến BH1750");
+}
+
+void loop() {
+  float lux = lightMeter.readLightLevel();
+  Serial.print("Ánh sáng: ");
+  Serial.print(lux);
+  Serial.println(" lx");
+  delay(1000);
+}

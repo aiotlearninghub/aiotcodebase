@@ -1,0 +1,24 @@
+/*
+ * Hướng dẫn sử dụng cảm biến HC-SR04 với thư viện NewPing
+ * Tài liệu cung cấp bởi AIOT Learning Hub
+*/
+
+#include <NewPing.h>
+ 
+#define TRIGGER_PIN 11
+#define ECHO_PIN 12
+#define MAX_DISTANCE 200 // Khoảng cách đo tối đa (cm)
+
+// Thiết lập NewPing với các chân và khoảng cách tối đa
+NewPing sonar(TRIGGER_PIN, ECHO_PIN, MAX_DISTANCE); 
+ 
+void setup() {
+   Serial.begin(9600);
+}
+ 
+void loop() {
+   delay(50);
+   unsigned int distance = sonar.ping_cm(); // Lấy khoảng cách theo cm
+   Serial.print(distance);
+   Serial.println("cm");
+}

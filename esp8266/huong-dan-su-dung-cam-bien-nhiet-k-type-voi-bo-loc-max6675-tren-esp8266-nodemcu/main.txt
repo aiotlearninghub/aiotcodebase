@@ -1,0 +1,25 @@
+// Ví dụ này thuộc công cộng (public domain), được cung cấp bởi AIOT Learning Hub
+
+#include "max6675.h"
+
+int thermoDO = 12;
+int thermoCS = 15;
+int thermoCLK = 14;
+
+MAX6675 thermocouple(thermoCLK, thermoCS, thermoDO);
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Thử nghiệm MAX6675");
+  delay(500); // Đợi ổn định
+}
+
+void loop() {
+  // In nhiệt độ lên Serial Monitor
+  Serial.print("C = "); 
+  Serial.println(thermocouple.readCelsius());
+  Serial.print("F = ");
+  Serial.println(thermocouple.readFahrenheit());
+  
+  delay(1000); // Đợi 1 giây giữa các lần đo (yêu cầu của MAX6675)
+}

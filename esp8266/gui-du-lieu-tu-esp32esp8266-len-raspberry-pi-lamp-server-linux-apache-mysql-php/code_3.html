@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><body style="font-family: Arial, sans-serif; margin: 20px;">
+<h2>Dữ liệu cảm biến từ AIOT Learning Hub</h2>
+<?php
+$servername = "localhost";
+$dbname = "esp_data";
+$username = "root";
+$password = "YOUR_USER_PASSWORD";
+
+// Kết nối MySQL
+$conn = new mysqli($servername, $username, $password, $dbname);
+if ($conn->connect_error) {
+    die("Kết nối thất bại: " . $conn->connect_error);
+} 
+
+$sql = "SELECT id, sensor, location, value1, value2, value3, reading_time FROM SensorData ORDER BY id DESC";
+
+echo '<table border="1" cellspacing="0" cellpadding="5">
+      <tr style="background-color: #f2f2f2;"> 
+        <td>ID</td> 
+        <td>Cảm biến</td> 
+        <td>Vị trí</td> 
+        <td>Giá trị 1 (Nhiệt độ)</td> 
+        <td>Giá trị 2 (Độ ẩm)</td>
+        <td>Giá trị 3 (Áp suất)</td> 
+        <td>Thời gian ghi nhận</td> 
+      </tr>';
+ 
+if ($result = $conn->query($sql)) {
+    while ($row = $result->fetch_assoc()) {
+        echo '<tr> 
+                <td>' . $row["id"] . '</td> 
+                <td>' . $row["sensor"] . '</td> 
+                <td>' . $row["location"] . '</td> 
+                <td>' . $row["value1"] . '</td> 
+                <td>' . $row["value2"] . '</td>
+                <td>' . $row["value3"] . '</td> 
+                <td>' . $row["reading_time"] . '</td> 
+              </tr>';
+    }
+    $result->free();
+}
+
+$conn->close();
+?> 
+</table>
+</body>
+</html>

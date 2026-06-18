@@ -1,0 +1,6 @@
+void TCA9548A(uint8_t bus){
+  Wire.beginTransmission(0x70);  // Địa chỉ mặc định của TCA9548A là 0x70
+  Wire.write(1 << bus);          // Gửi byte để chọn kênh (bus)
+  Wire.endTransmission();
+  Serial.print(bus);
+}

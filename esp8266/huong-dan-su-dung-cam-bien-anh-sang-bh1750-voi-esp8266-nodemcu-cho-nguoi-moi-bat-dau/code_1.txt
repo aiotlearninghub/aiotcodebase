@@ -1,0 +1,28 @@
+/*
+  Ví dụ sử dụng thư viện BH1750. 
+  Khi chạy, cảm biến sẽ đo cường độ ánh sáng theo chế độ liên tục cao
+*/
+
+#include <Wire.h>
+#include <BH1750.h>
+
+BH1750 lightMeter;
+
+void setup(){
+  Serial.begin(9600);
+
+  // Khởi tạo bus I2C (thư viện không tự khởi tạo)
+  Wire.begin();
+  
+  lightMeter.begin();
+
+  Serial.println(F("Bắt đầu thử nghiệm BH1750"));
+}
+
+void loop() {
+  float lux = lightMeter.readLightLevel();
+  Serial.print("Ánh sáng: ");
+  Serial.print(lux);
+  Serial.println(" lx");
+  delay(1000);
+}

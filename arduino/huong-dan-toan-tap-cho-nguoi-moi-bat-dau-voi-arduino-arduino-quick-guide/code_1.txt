@@ -1,0 +1,10 @@
+void setup() {
+  pinMode(13, OUTPUT); // Thiết lập chân số 13 là đầu ra (LED tích hợp sẵn trên board)
+}
+
+void loop() {
+  digitalWrite(13, HIGH); // Bật LED
+  delay(1000);            // Chờ 1 giây
+  digitalWrite(13, LOW);  // Tắt LED
+  delay(1000);            // Chờ 1 giây
+}

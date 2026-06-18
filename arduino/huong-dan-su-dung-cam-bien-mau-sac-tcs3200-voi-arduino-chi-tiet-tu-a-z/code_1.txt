@@ -1,0 +1,59 @@
+/*********
+  Hướng dẫn từ AIOT Learning Hub
+*********/
+
+// TCS230 hoặc TCS3200 pins wiring to Arduino
+#define S0 4
+#define S1 5
+#define S2 6
+#define S3 7
+#define sensorOut 8
+
+// Lưu trữ tần số đọc được từ các photodiode
+int redFrequency = 0;
+int greenFrequency = 0;
+int blueFrequency = 0;
+
+void setup() {
+  // Thiết lập các chân đầu ra
+  pinMode(S0, OUTPUT);
+  pinMode(S1, OUTPUT);
+  pinMode(S2, OUTPUT);
+  pinMode(S3, OUTPUT);
+  
+  // Thiết lập chân sensorOut là đầu vào
+  pinMode(sensorOut, INPUT);
+  
+  // Thiết lập tỷ lệ thu phóng tần số là 20%
+  digitalWrite(S0, HIGH);
+  digitalWrite(S1, LOW);
+  
+  // Bắt đầu giao tiếp Serial
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Thiết lập đọc bộ lọc ĐỎ (R)
+  digitalWrite(S2, LOW);
+  digitalWrite(S3, LOW);
+  redFrequency = pulseIn(sensorOut, LOW);
+  Serial.print("R = ");
+  Serial.print(redFrequency);
+  delay(100);
+  
+  // Thiết lập đọc bộ lọc XANH LÁ (G)
+  digitalWrite(S2, HIGH);
+  digitalWrite(S3, HIGH);
+  greenFrequency = pulseIn(sensorOut, LOW);
+  Serial.print(" G = ");
+  Serial.print(greenFrequency);
+  delay(100);
+ 
+  // Thiết lập đọc bộ lọc XANH DƯƠNG (B)
+  digitalWrite(S2, LOW);
+  digitalWrite(S3, HIGH);
+  blueFrequency = pulseIn(sensorOut, LOW);
+  Serial.print(" B = ");
+  Serial.println(blueFrequency);
+  delay(100);
+}

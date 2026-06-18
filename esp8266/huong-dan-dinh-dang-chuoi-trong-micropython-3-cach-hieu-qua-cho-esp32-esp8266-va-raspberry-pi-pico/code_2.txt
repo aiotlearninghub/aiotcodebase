@@ -1,0 +1,13 @@
+# Khai báo biến
+device_id = "ESP32-01"
+status = "Online"
+uptime = 3600
+
+# Cách dùng cơ bản
+msg1 = "Thiết bị {} đang ở trạng thái {}".format(device_id, status)
+
+# Cách dùng có đánh chỉ số (index)
+msg2 = "Trạng thái: {1} | ID: {0} | Uptime: {2}s".format(device_id, status, uptime)
+
+print(msg1) # Kết quả: Thiết bị ESP32-01 đang ở trạng thái Online
+print(msg2) # Kết quả: Trạng thái: Online | ID: ESP32-01 | Uptime: 3600s

@@ -1,0 +1,24 @@
+// ... (Phần setup giữ nguyên như trên) ...
+
+void loop() {
+  test_struct test1;
+  test_struct test2;
+  test_struct test3;
+
+  test1.x = random(0,20); test1.y = random(0,20);
+  test2.x = random(0,20); test2.y = random(0,20);
+  test3.x = random(0,20); test3.y = random(0,20);
+ 
+  // Gửi riêng cho máy 1
+  esp_now_send(broadcastAddress1, (uint8_t *) &test1, sizeof(test_struct));
+  delay(500);
+
+  // Gửi riêng cho máy 2
+  esp_now_send(broadcastAddress2, (uint8_t *) &test2, sizeof(test_struct));
+  delay(500);
+
+  // Gửi riêng cho máy 3
+  esp_now_send(broadcastAddress3, (uint8_t *) &test3, sizeof(test_struct));
+  
+  delay(2000);
+}

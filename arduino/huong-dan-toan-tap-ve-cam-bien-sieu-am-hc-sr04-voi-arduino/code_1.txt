@@ -1,0 +1,49 @@
+/*
+ * Hướng dẫn sử dụng cảm biến siêu âm HC-SR04
+ * Tài liệu cung cấp bởi AIOT Learning Hub
+ * 
+ * Sơ đồ chân:
+ * VCC: +5VDC
+ * Trig : Trigger (OUTPUT) - Pin 11
+ * Echo: Echo (INPUT) - Pin 12
+ * GND: GND
+ */
+ 
+int trigPin = 11;    // Chân Trigger
+int echoPin = 12;    // Chân Echo
+long duration, cm, inches;
+ 
+void setup() {
+  // Khởi tạo cổng Serial để xem kết quả trên máy tính
+  Serial.begin (9600);
+  // Định nghĩa chân vào/ra
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+}
+ 
+void loop() {
+  // Kích hoạt cảm biến bằng xung HIGH trong 10 micro giây.
+  // Gửi một xung LOW ngắn trước đó để đảm bảo tín hiệu sạch:
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(5);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+ 
+  // Đọc tín hiệu từ cảm biến: một xung HIGH có độ dài bằng thời gian (micro giây)
+  // từ khi gửi ping đến khi nhận lại echo phản xạ từ vật thể.
+  pinMode(echoPin, INPUT);
+  duration = pulseIn(echoPin, HIGH);
+ 
+  // Chuyển đổi thời gian thành khoảng cách
+  cm = (duration/2) / 29.1;     // Chia cho 29.1 hoặc nhân với 0.0343
+  inches = (duration/2) / 74;   // Chia cho 74 hoặc nhân với 0.0135
+  
+  Serial.print(inches);
+  Serial.print("in, ");
+  Serial.print(cm);
+  Serial.print("cm");
+  Serial.println();
+  
+  delay(250);
+}

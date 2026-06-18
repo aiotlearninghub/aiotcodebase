@@ -1,0 +1,24 @@
+/*********
+  Hướng dẫn bởi AIOT Learning Hub
+  Dự án: Nhấp nháy LED tích hợp trên ESP8266
+*********/
+
+#include <Arduino.h>
+
+#define LED 2
+
+void setup() {
+  // Cấu hình ban đầu, chạy một lần duy nhất
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  // Vòng lặp chính, chạy liên tục
+  digitalWrite(LED, HIGH);
+  Serial.println("LED is on");
+  delay(1000);
+  digitalWrite(LED, LOW);
+  Serial.println("LED is off");
+  delay(1000);
+}

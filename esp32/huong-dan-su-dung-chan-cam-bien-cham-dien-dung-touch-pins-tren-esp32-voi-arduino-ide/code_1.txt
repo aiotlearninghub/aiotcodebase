@@ -1,0 +1,13 @@
+// ESP32 Touch Test
+// Kiểm tra chân touch - Touch0 là T0 tương ứng với GPIO 4.
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000); // Chờ Serial Monitor khởi động
+  Serial.println("ESP32 Touch Test");
+}
+
+void loop() {
+  Serial.println(touchRead(4));  // Đọc giá trị từ chân Touch 0 (GPIO 4)
+  delay(1000);
+}

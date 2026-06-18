@@ -1,0 +1,28 @@
+/*
+ * AIOT Learning Hub - Scanner cho DS18B20
+ */
+#include <OneWire.h>
+
+OneWire ds(4);  // Chân data kết nối với GPIO 4 (D2)
+
+void setup(void) {
+  Serial.begin(115200);
+}
+
+void loop(void) {
+  byte i;
+  byte addr[8];
+  
+  if (!ds.search(addr)) {
+    Serial.println(" No more addresses.");
+    Serial.println();
+    ds.reset_search();
+    delay(250);
+    return;
+  }
+  Serial.print(" ROM =");
+  for (i = 0; i < 8; i++) {
+    Serial.write(' ');
+    Serial.print(addr[i], HEX);
+  }
+}

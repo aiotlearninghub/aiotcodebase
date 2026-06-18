@@ -1,0 +1,5 @@
+dtparam=spi=on
+dtoverlay=pi3-disable-bt
+force_turbo=1
+core_freq=250
+enable_uart=1

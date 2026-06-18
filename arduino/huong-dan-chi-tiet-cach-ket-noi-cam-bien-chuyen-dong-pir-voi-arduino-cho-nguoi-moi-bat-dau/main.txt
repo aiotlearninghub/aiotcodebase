@@ -1,0 +1,37 @@
+/*  
+    Arduino with PIR motion sensor
+    Dự án được chia sẻ bởi AIOT Learning Hub
+*/
+ 
+int led = 13;                // Chân mà đèn LED được kết nối tới
+int sensor = 2;              // Chân mà cảm biến PIR được kết nối tới
+int state = LOW;             // Mặc định ban đầu: không phát hiện chuyển động
+int val = 0;                 // Biến dùng để lưu trữ trạng thái của cảm biến (giá trị)
+
+void setup() {
+  pinMode(led, OUTPUT);      // Khởi tạo chân LED là đầu ra (output)
+  pinMode(sensor, INPUT);    // Khởi tạo chân cảm biến là đầu vào (input)
+  Serial.begin(9600);        // Khởi tạo giao tiếp Serial để theo dõi trên máy tính
+}
+
+void loop(){
+  val = digitalRead(sensor);   // Đọc giá trị từ cảm biến PIR
+  if (val == HIGH) {           // Kiểm tra nếu cảm biến trả về mức CAO (có chuyển động)
+    digitalWrite(led, HIGH);   // Bật đèn LED
+    delay(100);                // Tạm dừng 100 milliseconds 
+    
+    if (state == LOW) {
+      Serial.println("Motion detected!"); // Thông báo: Phát hiện chuyển động!
+      state = HIGH;       // Cập nhật biến trạng thái thành HIGH
+    }
+  } 
+  else {
+      digitalWrite(led, LOW); // Tắt đèn LED khi không có chuyển động
+      delay(200);             // Tạm dừng 200 milliseconds 
+      
+      if (state == HIGH){
+        Serial.println("Motion stopped!"); // Thông báo: Chuyển động đã dừng!
+        state = LOW;       // Cập nhật biến trạng thái thành LOW
+    }
+  }
+}

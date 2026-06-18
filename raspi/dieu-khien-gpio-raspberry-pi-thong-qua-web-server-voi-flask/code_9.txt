@@ -1,0 +1,2 @@
+cd ..
+sudo python app.py

@@ -1,0 +1,1 @@
+mosquitto_pub -h localhost -t testTopic -m "Hello, world!" -u user -P pass

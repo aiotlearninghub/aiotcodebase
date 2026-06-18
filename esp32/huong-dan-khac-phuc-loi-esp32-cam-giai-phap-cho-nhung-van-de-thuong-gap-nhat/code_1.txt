@@ -1,0 +1,3 @@
+//#define CAMERA_MODEL_WROVER_KIT
+    //#define CAMERA_MODEL_M5STACK_PSRAM
+    #define CAMERA_MODEL_AI_THINKER // Bật dòng này lên

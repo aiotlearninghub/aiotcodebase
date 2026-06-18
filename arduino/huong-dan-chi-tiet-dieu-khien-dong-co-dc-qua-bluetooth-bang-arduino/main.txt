@@ -1,0 +1,59 @@
+/*
+ * Điều khiển động cơ DC bằng Smartphone qua Bluetooth
+ * Hướng dẫn chi tiết tại AIOT Learning Hub
+*/
+
+int motorPin1 = 3; // nối với chân 2 của IC L293D
+int motorPin2 = 4; // nối với chân 7 của IC L293D
+int enablePin = 5; // nối với chân 1 của IC L293D (cho phép động cơ chạy)
+int state;
+int flag=0;        // biến cờ để đảm bảo Serial chỉ in ra trạng thái một lần
+
+void setup() {
+    // Thiết lập các chân là đầu ra:
+    pinMode(motorPin1, OUTPUT);
+    pinMode(motorPin2, OUTPUT);
+    pinMode(enablePin, OUTPUT);
+    
+    // Kích hoạt enablePin ở mức cao để động cơ có thể hoạt động:
+    digitalWrite(enablePin, HIGH);
+    
+    // Khởi tạo giao tiếp Serial với tốc độ 9600 bits/giây:
+    Serial.begin(9600);
+}
+
+void loop() {
+    // Nếu có dữ liệu gửi đến từ Bluetooth, đọc và lưu vào biến state
+    if(Serial.available() > 0){     
+      state = Serial.read();   
+      flag=0;
+    }   
+    
+    // Nếu state là '0', tắt động cơ DC
+    if (state == '0') {
+        digitalWrite(motorPin1, LOW); // đặt chân 2 của L293D mức thấp
+        digitalWrite(motorPin2, LOW); // đặt chân 7 của L293D mức thấp
+        if(flag == 0){
+          Serial.println("Motor: off");
+          flag=1;
+        }
+    }
+    // Nếu state là '1', động cơ quay sang phải (thuận chiều)
+    else if (state == '1') {
+        digitalWrite(motorPin1, LOW); // đặt chân 2 của L293D mức thấp
+        digitalWrite(motorPin2, HIGH); // đặt chân 7 của L293D mức cao
+        if(flag == 0){
+          Serial.println("Motor: right");
+          flag=1;
+        }
+    }
+    // Nếu state là '2', động cơ quay sang trái (ngược chiều)
+    else if (state == '2') {
+        digitalWrite(motorPin1, HIGH); // đặt chân 2 của L293D mức cao
+        digitalWrite(motorPin2, LOW); // đặt chân 7 của L293D mức thấp
+        if(flag == 0){
+          Serial.println("Motor: left");
+          flag=1;
+        }
+    }
+}

@@ -1,0 +1,2 @@
+"address": "COM3",
+"auto_connect": false,

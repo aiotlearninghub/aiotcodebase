@@ -1,0 +1,1 @@
+lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE);

@@ -1,0 +1,5 @@
+sudo apt-get install npm
+sudo npm install -g npm@latest
+hash -r
+cd ~/.node-red
+sudo npm uninstall node-red-contrib-ui

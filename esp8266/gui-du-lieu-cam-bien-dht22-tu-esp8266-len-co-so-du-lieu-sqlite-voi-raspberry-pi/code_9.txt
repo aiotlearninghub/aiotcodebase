@@ -1,0 +1,2 @@
+cd ~/web-server
+sudo python app.py

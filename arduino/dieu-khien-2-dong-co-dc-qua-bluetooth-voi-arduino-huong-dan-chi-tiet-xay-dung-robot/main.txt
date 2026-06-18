@@ -1,0 +1,100 @@
+/*
+ * Được chia sẻ bởi AIOT Learning Hub
+ * Điều khiển 2 động cơ DC thông qua Smartphone bằng Bluetooth
+ */
+
+int motor1Pin1 = 3; // pin 2 trên L293D IC
+int motor1Pin2 = 4; // pin 7 trên L293D IC
+int enable1Pin = 6; // pin 1 trên L293D IC
+int motor2Pin1 = 8; // pin 10 trên L293D IC
+int motor2Pin2 = 9; // pin 15 trên L293D IC
+int enable2Pin = 11; // pin 9 trên L293D IC
+int state;
+int flag=0;        // đảm bảo Serial chỉ in trạng thái một lần
+int stateStop=0;
+
+void setup() {
+    // thiết lập các chân là OUTPUT:
+    pinMode(motor1Pin1, OUTPUT);
+    pinMode(motor1Pin2, OUTPUT);
+    pinMode(enable1Pin, OUTPUT);
+    pinMode(motor2Pin1, OUTPUT);
+    pinMode(motor2Pin2, OUTPUT);
+    pinMode(enable2Pin, OUTPUT);
+    // thiết lập enable1Pin và enable2Pin mức CAO để động cơ có thể hoạt động:
+    digitalWrite(enable1Pin, HIGH);
+    digitalWrite(enable2Pin, HIGH);
+    // khởi tạo giao tiếp serial với tốc độ 9600 bits/giây:
+    Serial.begin(9600);
+}
+
+void loop() {
+    // nếu có dữ liệu được gửi đến, đọc và lưu vào biến state
+    if(Serial.available() > 0){     
+      state = Serial.read();   
+      flag=0;
+    }   
+    // nếu state là 'F', động cơ sẽ tiến về phía trước
+    if (state == 'F') {
+        digitalWrite(motor1Pin1, HIGH);
+        digitalWrite(motor1Pin2, LOW); 
+        digitalWrite(motor2Pin1, LOW);
+        digitalWrite(motor2Pin2, HIGH);
+        if(flag == 0){
+          Serial.println("Go Forward!");
+          flag=1;
+        }
+    }
+    
+    // nếu state là 'R', robot sẽ rẽ phải (hoặc trái tùy cách lắp motor)
+    else if (state == 'R') {
+        digitalWrite(motor1Pin1, HIGH); 
+        digitalWrite(motor1Pin2, LOW); 
+        digitalWrite(motor2Pin1, LOW);
+        digitalWrite(motor2Pin2, LOW);
+        if(flag == 0){
+          Serial.println("Turn LEFT");
+          flag=1;
+        }
+        delay(1500);
+        state=3;
+        stateStop=1;
+    }
+    // nếu state là 'S' hoặc biến stop được kích hoạt, động cơ sẽ dừng
+    else if (state == 'S' || stateStop == 1) {
+        digitalWrite(motor1Pin1, LOW); 
+        digitalWrite(motor1Pin2, LOW); 
+        digitalWrite(motor2Pin1, LOW);
+        digitalWrite(motor2Pin2, LOW);
+        if(flag == 0){
+          Serial.println("STOP!");
+          flag=1;
+        }
+        stateStop=0;
+    }
+    // nếu state là 'L', robot rẽ trái (hoặc phải)
+    else if (state == 'L') {
+        digitalWrite(motor1Pin1, LOW); 
+        digitalWrite(motor1Pin2, LOW); 
+        digitalWrite(motor2Pin1, LOW);
+        digitalWrite(motor2Pin2, HIGH);
+        if(flag == 0){
+          Serial.println("Turn RIGHT");
+          flag=1;
+        }
+        delay(1500);
+        state=3;
+        stateStop=1;
+    }
+    // nếu state là 'B', động cơ sẽ lùi về phía sau
+    else if (state == 'B') {
+        digitalWrite(motor1Pin1, LOW); 
+        digitalWrite(motor1Pin2, HIGH);
+        digitalWrite(motor2Pin1, HIGH);
+        digitalWrite(motor2Pin2, LOW);
+        if(flag == 0){
+          Serial.println("Reverse!");
+          flag=1;
+        }
+    }
+}

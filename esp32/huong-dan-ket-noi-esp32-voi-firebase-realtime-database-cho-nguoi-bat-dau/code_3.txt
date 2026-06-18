@@ -1,0 +1,4 @@
+// Ví dụ cú pháp đơn giản
+int intValue = Database.get<int>(aClient, "/test/int");
+float floatValue = Database.get<float>(aClient, "/test/float");
+String stringValue = Database.get<String>(aClient, "/test/string");

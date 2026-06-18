@@ -1,0 +1,7 @@
+country=VN # Mã quốc gia 2 chữ số (Ví dụ: VN cho Việt Nam)
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+network={
+    ssid="TÊN_WIFI_CỦA_BẠN"
+    psk="MẬT_KHẨU_WIFI"
+    key_mgmt=WPA-PSK
+}

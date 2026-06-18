@@ -1,0 +1,66 @@
+#include "esp_camera.h"
+#include <WiFi.h>
+#include <FirebaseESP32.h>
+
+// Thông tin WiFi
+#define WIFI_SSID "TEN_WIFI_CUA_BAN"
+#define WIFI_PASSWORD "MAT_KHAU_WIFI"
+
+// Thông tin Firebase
+#define FIREBASE_HOST "your-project-id.firebaseio.com" 
+#define FIREBASE_AUTH "your-database-secret"
+
+FirebaseData firebaseData;
+FirebaseConfig config;
+FirebaseAuth auth;
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Kết nối WiFi
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConnected to WiFi");
+
+  // Cấu hình Firebase
+  config.host = FIREBASE_HOST;
+  config.signer.tokens.legacy_token = FIREBASE_AUTH;
+  Firebase.begin(&config, &auth);
+
+  // Khởi tạo Camera (Cấu hình chân cho AI-Thinker)
+  camera_config_t config_cam;
+  config_cam.ledc_channel = LEDC_CHANNEL_0;
+  config_cam.ledc_timer = LEDC_TIMER_0;
+  config_cam.pin_d0 = 5;
+  config_cam.pin_d1 = 18;
+  // ... (các cấu hình chân khác cho ESP32-CAM)
+  
+  esp_err_t err = esp_camera_init(&config_cam);
+  if (err != ESP_OK) {
+    Serial.printf("Camera init failed with error 0x%x", err);
+    return;
+  }
+}
+
+void loop() {
+  // Lệnh chụp ảnh và upload sẽ được gọi ở đây thông qua một trigger hoặc timer
+  takeAndUploadPhoto();
+  delay(60000); // Chụp mỗi phút một lần
+}
+
+void takeAndUploadPhoto() {
+  camera_fb_t * fb = esp_camera_fb_get();
+  if (!fb) {
+    Serial.println("Camera capture failed");
+    return;
+  }
+  
+  // Logic upload file lên Firebase Storage và cập nhật URL vào Realtime Database
+  // Sử dụng thư viện FirebaseESP32 để thực hiện lệnh PUT/PATCH
+  Serial.println("Uploading photo to Firebase...");
+  
+  esp_camera_fb_return(fb);
+}

@@ -1,0 +1,13 @@
+/* 
+ * Hướng dẫn từ AIOT Learning Hub
+ * Gửi dữ liệu từ Arduino sang ESP8266 qua Serial với tốc độ Baud 9600
+ */
+
+void setup() {
+    Serial.begin(9600);
+}
+
+void loop() {
+    Serial.print("HI!");
+    delay(1000);
+}

@@ -1,0 +1,4 @@
+if($value1 < 24.0){
+    echo "Temperature below threshold, don't send email";
+    exit;
+}

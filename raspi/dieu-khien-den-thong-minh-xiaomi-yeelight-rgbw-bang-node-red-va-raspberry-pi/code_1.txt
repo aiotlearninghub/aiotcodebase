@@ -1,0 +1,8 @@
+# Dừng Node-RED để cài đặt
+node-red-stop
+
+# Di chuyển vào thư mục cấu hình của Node-RED
+cd ~/.node-red
+
+# Cài đặt module điều khiển Yeelight
+npm install node-red-contrib-yeelight

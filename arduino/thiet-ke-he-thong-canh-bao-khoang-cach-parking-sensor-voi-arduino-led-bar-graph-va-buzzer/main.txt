@@ -1,0 +1,78 @@
+/*
+ * Được chia sẻ bởi AIOT Learning Hub
+ * Hệ thống Cảm biến siêu âm với dải đèn LED và còi báo động
+ */
+int tonePin = 4;    // Chân nối Còi Buzzer - Dây đỏ
+int trigPin = 9;    // Chân Trig cảm biến - Dây tím
+int echoPin = 10;   // Chân Echo cảm biến - Dây vàng
+int clockPin = 11;  // IC Pin 11 - Dây trắng
+int latchPin = 12;  // IC Pin 12 - Dây xanh dương
+int dataPin = 13;   // IC Pin 14 - Dây xanh lá
+ 
+byte possible_patterns[9] = {
+B00000000, 
+B00000001,
+B00000011,
+B00000111,
+B00001111,
+B00011111,
+B00111111, 
+B01111111, 
+B11111111,
+};
+int proximity=0;
+int duration;
+int distance;
+ 
+void setup() {
+  // Cấu hình Serial Port để theo dõi khoảng cách trên máy tính
+  Serial.begin (9600);
+  
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(clockPin, OUTPUT);
+  pinMode(latchPin, OUTPUT);
+  pinMode(dataPin, OUTPUT);
+  pinMode(tonePin, OUTPUT);
+}
+ 
+void loop() {
+  digitalWrite(latchPin, LOW);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(1000);
+  digitalWrite(trigPin, LOW);
+  duration = pulseIn(echoPin, HIGH);
+  distance = (duration/2) / 29.1; // Tính khoảng cách theo đơn vị cm
+  
+  /* Nếu muốn xem khoảng cách thực tế trên Serial Monitor, hãy bỏ dấu comment ở đoạn dưới:
+  if (distance >= 45 || distance <= 0){
+    Serial.println("Ngoài phạm vi đo");
+  }
+  else {
+    Serial.print(distance);
+    Serial.println(" cm");
+  }*/
+  
+  // Chuyển đổi khoảng cách (0-45cm) sang mức độ hiển thị LED (8-0)
+  proximity=map(distance, 0, 45, 8, 0);
+  
+  if (proximity <= 0){
+    proximity=0;
+  }
+  else if (proximity >= 3 && proximity <= 4){
+    tone(tonePin, 200000, 200); // Âm thanh cảnh báo mức trung bình
+  }
+  else if (proximity >= 5 && proximity <= 6){
+     tone(tonePin,5000, 200);   // Âm thanh cảnh báo mức gần
+  }
+  else if (proximity >= 7 && proximity <= 8){
+    tone(tonePin, 1000, 200);   // Âm thanh cảnh báo khẩn cấp (rất gần)
+  }
+  
+  // Xuất dữ liệu ra IC Shift Register để thắp sáng LED theo mảng pattern đã định nghĩa
+  shiftOut(dataPin, clockPin, MSBFIRST, possible_patterns[proximity]);
+  digitalWrite(latchPin, HIGH);
+  
+  delay(600);
+  noTone(tonePin);
+}

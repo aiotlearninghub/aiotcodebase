@@ -1,0 +1,5 @@
+if (digitalRead(ledPin)!= ledState) { 
+    digitalWrite(ledPin, ledState);
+    EEPROM.write(0, ledState);
+    EEPROM.commit();
+}

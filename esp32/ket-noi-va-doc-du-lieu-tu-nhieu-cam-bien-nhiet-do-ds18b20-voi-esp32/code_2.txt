@@ -1,0 +1,48 @@
+/* 
+ * Hướng dẫn từ AIOT Learning Hub
+ * Code đọc nhiệt độ từ nhiều cảm biến DS18B20 dựa trên địa chỉ ROM
+ */
+
+// Bao gồm các thư viện cần thiết
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// Chân dữ liệu kết nối với GPIO 15
+#define ONE_WIRE_BUS 15
+// Thiết lập instance oneWire để giao tiếp với thiết bị OneWire
+OneWire oneWire(ONE_WIRE_BUS);
+// Truyền tham chiếu oneWire cho thư viện Dallas Temperature
+DallasTemperature sensors(&oneWire);
+
+// Thay thế các địa chỉ dưới đây bằng địa chỉ ROM bạn tìm được ở Bước 1
+DeviceAddress sensor1 = { 0x28, 0xFF, 0x77, 0x62, 0x40, 0x17, 0x4, 0x31 };
+DeviceAddress sensor2 = { 0x28, 0xFF, 0xB4, 0x6, 0x33, 0x17, 0x3, 0x4B };
+DeviceAddress sensor3= { 0x28, 0xFF, 0xA0, 0x11, 0x33, 0x17, 0x3, 0x96 };
+
+void setup(void){
+  Serial.begin(115200);
+  sensors.begin();
+}
+
+void loop(void){ 
+  Serial.print("Requesting temperatures...");
+  sensors.requestTemperatures(); // Gửi lệnh yêu cầu lấy nhiệt độ từ tất cả cảm biến
+  Serial.println("DONE");
+  
+  Serial.print("Sensor 1(*C): ");
+  Serial.print(sensors.getTempC(sensor1)); 
+  Serial.print(" Sensor 1(*F): ");
+  Serial.println(sensors.getTempF(sensor1)); 
+ 
+  Serial.print("Sensor 2(*C): ");
+  Serial.print(sensors.getTempC(sensor2)); 
+  Serial.print(" Sensor 2(*F): ");
+  Serial.println(sensors.getTempF(sensor2)); 
+  
+  Serial.print("Sensor 3(*C): ");
+  Serial.print(sensors.getTempC(sensor3)); 
+  Serial.print(" Sensor 3(*F): ");
+  Serial.println(sensors.getTempF(sensor3)); 
+  
+  delay(2000);
+}

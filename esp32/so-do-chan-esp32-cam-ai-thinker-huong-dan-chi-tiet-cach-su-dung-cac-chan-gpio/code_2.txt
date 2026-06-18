@@ -1,0 +1,7 @@
+void setup() {
+  pinMode(33, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(33, LOW); // Bật LED đỏ
+}

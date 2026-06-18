@@ -1,0 +1,7 @@
+per_listener_settings true
+
+# ... các nội dung khác giữ nguyên ...
+
+allow_anonymous false 
+listener 1883  
+password_file /etc/mosquitto/passwd

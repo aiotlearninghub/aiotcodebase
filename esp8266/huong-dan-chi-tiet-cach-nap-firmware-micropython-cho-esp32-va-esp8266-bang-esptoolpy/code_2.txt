@@ -1,0 +1,3 @@
+pip3 install esptool
+python -m pip install esptool
+pip2 install esptool

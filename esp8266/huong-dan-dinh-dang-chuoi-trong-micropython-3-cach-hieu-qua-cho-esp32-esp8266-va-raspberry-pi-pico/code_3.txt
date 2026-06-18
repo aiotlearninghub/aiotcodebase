@@ -1,0 +1,10 @@
+# Khai báo biến
+voltage = 3.312
+current = 0.154
+power = voltage * current
+
+# Định dạng bằng f-string
+result = f"Điện áp: {voltage:.2f}V, Dòng điện: {current:.3f}A, Công suất: {power:.4f}W"
+
+print(result)
+# Kết quả: Điện áp: 3.31V, Dòng điện: 0.154A, Công suất: 0.5100W

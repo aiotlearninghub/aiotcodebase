@@ -1,0 +1,65 @@
+/* 
+ * Hướng dẫn bởi AIOT Learning Hub
+ * Dự án: Đèn An Ninh Ban Đêm Với Arduino
+ */
+ 
+// Pin điều khiển Relay nối với D8. Cấu hình kết nối Normally Closed (NC) và Common (COM)
+int relay = 8;
+volatile byte relayState = LOW;
+
+// Cảm biến PIR nối với chân D2 để sử dụng Interrupt
+int PIRInterrupt = 2;
+
+// Chân đọc quang trở LDR nối với Analog 0
+int LDRPin = A0;
+// Biến lưu giá trị đọc được từ LDR
+int LDRReading;
+// Giá trị ngưỡng ánh sáng (Có thể điều chỉnh tùy môi trường)
+int LDRThreshold = 300;
+
+// Các biến quản lý thời gian
+long lastDebounceTime = 0;  
+long debounceDelay = 10000; // Thời gian đèn sáng: 10 giây
+
+void setup() {
+  // Thiết lập chân relay là đầu ra (Output)
+  pinMode(relay, OUTPUT);
+  digitalWrite(relay, HIGH); // Tắt relay ban đầu (tùy loại relay active LOW hay HIGH)
+  
+  // Thiết lập cảm biến PIR là đầu vào (Input)
+  pinMode(PIRInterrupt, INPUT);
+  
+  // Kích hoạt hàm detectMotion khi có tín hiệu RISING từ chân D2
+  attachInterrupt(digitalPinToInterrupt(PIRInterrupt), detectMotion, RISING);
+  
+  // Giao tiếp Serial để theo dõi trạng thái qua máy tính
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Nếu đã quá 10 giây kể từ lần phát hiện chuyển động cuối cùng và đèn đang bật
+  if((millis() - lastDebounceTime) > debounceDelay && relayState == HIGH){
+    digitalWrite(relay, HIGH); // Tắt đèn
+    relayState = LOW;
+    Serial.println("OFF");
+  }
+  delay(50);
+}
+
+void detectMotion() {
+  Serial.println("Motion Detected!");
+  LDRReading = analogRead(LDRPin);
+  
+  // In giá trị LDR ra Serial Monitor để tùy chỉnh LDRThreshold nếu cần
+  // Serial.println(LDRReading);
+  
+  // Chỉ bật Relay nếu giá trị LDR cao hơn ngưỡng cho phép (tức là trời tối)
+  if(LDRReading > LDRThreshold){
+    if(relayState == LOW){
+      digitalWrite(relay, LOW); // Bật đèn
+    }
+    relayState = HIGH;  
+    Serial.println("ON");
+    lastDebounceTime = millis(); // Cập nhật lại thời gian bắt đầu đếm 10 giây
+  }
+}

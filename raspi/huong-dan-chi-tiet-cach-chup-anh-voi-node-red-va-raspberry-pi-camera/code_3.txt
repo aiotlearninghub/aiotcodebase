@@ -1,0 +1,3 @@
+sudo nano /root/.node-red/settings.js
+# Hoặc
+sudo nano ~/.node-red/settings.js

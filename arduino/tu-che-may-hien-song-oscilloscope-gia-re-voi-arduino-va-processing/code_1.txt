@@ -1,0 +1,17 @@
+/* 
+  Chi tiết dự án được cung cấp bởi AIOT Learning Hub
+*/
+
+#define ANALOG_IN 0
+ 
+void setup() {
+  Serial.begin(9600); 
+  // Bạn có thể thử thay đổi lên 115200 nếu muốn tốc độ truyền nhanh hơn, nhưng hãy nhớ đồng bộ với Processing
+}
+ 
+void loop() {
+  int val = analogRead(ANALOG_IN);                                              
+  Serial.write( 0xff );                                                         
+  Serial.write( (val >> 8) & 0xff );                                            
+  Serial.write( val & 0xff );
+}

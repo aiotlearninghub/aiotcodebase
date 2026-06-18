@@ -1,0 +1,8 @@
+File dataFile = SD.open("data.txt", FILE_WRITE);
+
+if (dataFile) {
+  dataFile.print("Chào mừng bạn đến với AIOT Learning Hub!"); 
+  dataFile.println(); // Xuống dòng
+  dataFile.write(123); // Ghi dữ liệu dạng byte
+  dataFile.close(); // BẮT BUỘC đóng file sau khi ghi để lưu dữ liệu
+}

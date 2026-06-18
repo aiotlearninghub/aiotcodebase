@@ -1,0 +1,48 @@
+/*
+ * Hướng dẫn bởi AIOT Learning Hub
+ * Đọc dữ liệu Nhiệt độ, Áp suất và Độ cao từ BMP180 sử dụng ESP32
+*/
+
+#include <Wire.h>
+#include <Adafruit_BMP085.h>
+
+Adafruit_BMP085 bmp;
+  
+void setup() {
+  Serial.begin(9600);
+  if (!bmp.begin()) {
+    Serial.println("Không tìm thấy cảm biến BMP085/BMP180, vui lòng kiểm tra lại kết nối!");
+    while (1) {}
+  }
+}
+  
+void loop() {
+  // Đọc nhiệt độ
+  Serial.print("Temperature = ");
+  Serial.print(bmp.readTemperature());
+  Serial.println(" *C");
+    
+  // Đọc áp suất
+  Serial.print("Pressure = ");
+  Serial.print(bmp.readPressure());
+  Serial.println(" Pa");
+    
+  // Tính toán độ cao dựa trên áp suất tiêu chuẩn ở mực nước biển (101325 Pascal)
+  Serial.print("Altitude = ");
+  Serial.print(bmp.readAltitude());
+  Serial.println(" meters");
+
+  // Tính toán áp suất tại mực nước biển
+  Serial.print("Pressure at sealevel (calculated) = ");
+  Serial.print(bmp.readSealevelPressure());
+  Serial.println(" Pa");
+
+  // Đo độ cao chính xác hơn nếu bạn biết áp suất hiện tại ở mực nước biển 
+  // Ví dụ: Nếu áp suất thực tế là 1020 hPa (tương đương 102000 Pascals)
+  Serial.print("Real altitude = ");
+  Serial.print(bmp.readAltitude(102000));
+  Serial.println(" meters");
+    
+  Serial.println();
+  delay(500);
+}

@@ -1,0 +1,6 @@
+ESP_Web_Server/
+├── ESP_Web_Server.ino
+└── data/
+    ├── wifimanager.html
+    ├── index.html
+    └── style.css

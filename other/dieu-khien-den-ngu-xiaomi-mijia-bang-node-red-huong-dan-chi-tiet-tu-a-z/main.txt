@@ -1,0 +1,11 @@
+# Dừng Node-RED trước khi cài đặt
+node-red-stop
+
+# Di chuyển đến thư mục cấu hình của Node-RED
+cd ~/.node-red
+
+# Cài đặt node Yeelight compat hue
+npm install node-red-contrib-yeelight-compat-hue
+
+# Khởi động lại Node-RED
+node-red-start

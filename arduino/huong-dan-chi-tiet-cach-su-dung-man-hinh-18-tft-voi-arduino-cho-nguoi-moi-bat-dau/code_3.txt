@@ -1,0 +1,1 @@
+TFT TFTscreen = TFT(cs, dc, rst);

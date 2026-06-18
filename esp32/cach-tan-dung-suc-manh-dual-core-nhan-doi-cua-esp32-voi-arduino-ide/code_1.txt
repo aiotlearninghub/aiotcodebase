@@ -1,0 +1,15 @@
+/*********
+  AIOT Learning Hub
+  Hướng dẫn xác định Core đang chạy trên ESP32
+*********/
+
+void setup() {
+  Serial.begin(115200);
+  Serial.print("setup() đang chạy trên core ");
+  Serial.println(xPortGetCoreID());
+}
+
+void loop() {
+  Serial.print("loop() đang chạy trên core ");
+  Serial.println(xPortGetCoreID());
+}

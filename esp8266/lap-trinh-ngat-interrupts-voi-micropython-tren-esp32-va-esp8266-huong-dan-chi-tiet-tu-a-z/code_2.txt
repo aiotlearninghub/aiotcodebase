@@ -1,0 +1,1 @@
+pir = Pin(14, Pin.IN)

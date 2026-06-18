@@ -1,0 +1,31 @@
+{
+  "time": {
+    "updated": "Mar 4, 2015 15:10:00 UTC",
+    "updatedISO": "2015-03-04T15:10:00+00:00",
+    "updateduk": "Mar 4, 2015 at 15:10 GMT"
+  },
+  "disclaimer": "This data was produced from the CoinDesk Bitcoin Price Index (USD)...",
+  "bpi": {
+    "USD": {
+      "code": "USD",
+      "symbol": "$",
+      "rate": "282.5891",
+      "description": "United States Dollar",
+      "rate_float": 282.5891
+    },
+    "GBP": {
+      "code": "GBP",
+      "symbol": "£",
+      "rate": "184.6234",
+      "description": "British Pound Sterling",
+      "rate_float": 184.6234
+    },
+    "EUR": {
+      "code": "EUR",
+      "symbol": "€",
+      "rate": "254.3166",
+      "description": "Euro",
+      "rate_float": 254.3166
+    }
+  }
+}

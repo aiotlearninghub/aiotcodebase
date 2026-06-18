@@ -1,0 +1,2 @@
+pi@raspberrypi:~ $ sudo touch /usr/bin/isticktoit_usb
+pi@raspberrypi:~ $ sudo chmod +x /usr/bin/isticktoit_usb

@@ -1,0 +1,1 @@
+mosquitto_pub -d -t testTopic -m "Hello world!"

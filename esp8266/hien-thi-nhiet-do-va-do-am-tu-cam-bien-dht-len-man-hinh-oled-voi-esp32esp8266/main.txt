@@ -1,0 +1,76 @@
+/*********
+  Hướng dẫn thực hiện bởi AIOT Learning Hub
+*********/
+
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <Adafruit_Sensor.h>
+#include <DHT.h>
+
+#define SCREEN_WIDTH 128 // Chiều rộng màn hình OLED (pixel)
+#define SCREEN_HEIGHT 64 // Chiều cao màn hình OLED (pixel)
+
+// Khai báo cho màn hình SSD1306 kết nối qua I2C (chân SDA, SCL)
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+#define DHTPIN 14     // Chân Digital kết nối với cảm biến DHT
+
+// Bỏ chú thích cho loại cảm biến bạn đang sử dụng:
+//#define DHTTYPE    DHT11     // Nếu dùng DHT 11
+#define DHTTYPE    DHT22     // Nếu dùng DHT 22 (AM2302)
+//#define DHTTYPE    DHT21     // Nếu dùng DHT 21 (AM2301)
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+
+  dht.begin();
+
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { // Địa chỉ I2C thông thường là 0x3C
+    Serial.println(F("SSD1306 allocation failed"));
+    for(;;);
+  }
+  delay(2000);
+  display.clearDisplay();
+  display.setTextColor(WHITE);
+}
+
+void loop() {
+  delay(5000);
+
+  // Đọc dữ liệu nhiệt độ và độ ẩm
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(h) || isnan(t)) {
+    Serial.println("Failed to read from DHT sensor!");
+  }
+  // Xóa màn hình trước khi hiển thị dữ liệu mới
+  display.clearDisplay();
+  
+  // Hiển thị nhiệt độ
+  display.setTextSize(1);
+  display.setCursor(0,0);
+  display.print("Temperature: ");
+  display.setTextSize(2);
+  display.setCursor(0,10);
+  display.print(t);
+  display.print(" ");
+  display.setTextSize(1);
+  display.cp437(true); // Kích hoạt font Code Page 437 để hiển thị ký tự đặc biệt
+  display.write(167);   // Ký hiệu độ (°)
+  display.setTextSize(2);
+  display.print("C");
+  
+  // Hiển thị độ ẩm
+  display.setTextSize(1);
+  display.setCursor(0, 35);
+  display.print("Humidity: ");
+  display.setTextSize(2);
+  display.setCursor(0, 45);
+  display.print(h);
+  display.print(" %"); 
+  
+  display.display(); // Cập nhật nội dung lên màn hình OLED
+}

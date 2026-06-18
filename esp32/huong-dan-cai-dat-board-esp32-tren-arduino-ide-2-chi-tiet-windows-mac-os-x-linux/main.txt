@@ -1,0 +1,24 @@
+/*********
+  Hướng dẫn từ AIOT Learning Hub
+  Bài test Blink cho ESP32
+*********/
+
+#include <Arduino.h>
+
+#define LED 2
+
+void setup() {
+  // Cài đặt khởi tạo chạy một lần duy nhất
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  // Vòng lặp chính chạy liên tục
+  digitalWrite(LED, HIGH);
+  Serial.println("LED is on");
+  delay(1000);
+  digitalWrite(LED, LOW);
+  Serial.println("LED is off");
+  delay(1000);
+}

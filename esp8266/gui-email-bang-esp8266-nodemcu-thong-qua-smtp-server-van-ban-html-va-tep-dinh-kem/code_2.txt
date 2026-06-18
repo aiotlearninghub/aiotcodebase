@@ -1,0 +1,96 @@
+/*
+  Hướng dẫn từ AIOT Learning Hub
+  Gửi Email có tệp đính kèm bằng ESP8266 thông qua LittleFS
+*/
+
+#include <Arduino.h>
+#if defined(ESP32)
+  #include <WiFi.h>
+#elif defined(ESP8266)
+  #include <ESP8266WiFi.h>
+#endif
+#include <ESP_Mail_Client.h>
+
+#define WIFI_SSID "REPLACE_WITH_YOUR_SSID"
+#define WIFI_PASSWORD "REPLACE_WITH_YOUR_PASSWORD"
+#define SMTP_HOST "smtp.gmail.com"
+#define SMTP_PORT 465
+
+#define AUTHOR_EMAIL "your_email@gmail.com"
+#define AUTHOR_PASSWORD "YOUR_APP_PASSWORD"
+#define RECIPIENT_EMAIL "recipient@gmail.com"
+
+SMTPSession smtp;
+void smtpCallback(SMTP_Status status);
+
+void setup(){
+  Serial.begin(115200);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED){
+    delay(200);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi connected.");
+
+  // Khởi tạo hệ thống tệp Flash
+  ESP_MAIL_DEFAULT_FLASH_FS.begin();
+
+  smtp.debug(1);
+  smtp.callback(smtpCallback);
+
+  Session_Config config;
+  config.server.host_name = SMTP_HOST;
+  config.server.port = SMTP_PORT;
+  config.login.email = AUTHOR_EMAIL;
+  config.login.password = AUTHOR_PASSWORD;
+  config.time.ntp_server = F("pool.ntp.org,time.nist.gov");
+  config.time.gmt_offset = 7;
+
+  SMTP_Message message;
+  message.enable.chunking = true; // Bật truyền dữ liệu phân đoạn cho tệp lớn
+  message.sender.name = "ESP Mail AIOT";
+  message.sender.email = AUTHOR_EMAIL;
+  message.subject = F("Test gửi Email có đính kèm từ Flash");
+  message.addRecipient(F("Người nhận"), RECIPIENT_EMAIL);
+
+  String htmlMsg = "Đây là email chứa tệp đính kèm: hình ảnh và tệp văn bản.";
+  message.html.content = htmlMsg.c_str();
+  message.html.charSet = "utf-8";
+
+  /* Định nghĩa tệp đính kèm thứ nhất: Hình ảnh */
+  SMTP_Attachment att;
+  att.descr.filename = "image.png";
+  att.descr.mime = "image/png"; 
+  att.file.path = "/image.png"; // Đường dẫn trong LittleFS
+  att.file.storage_type = esp_mail_file_storage_type_flash;
+  att.descr.transfer_encoding = Content_Transfer_Encoding::enc_base64;
+
+  message.addAttachment(att);
+
+  /* Reset item để thêm tệp đính kèm thứ hai: Tệp văn bản */
+  message.resetAttachItem(att);
+  att.descr.filename = "text_file.txt";
+  att.descr.mime = "text/plain";
+  att.file.path = "/text_file.txt";
+  att.file.storage_type = esp_mail_file_storage_type_flash;
+  att.descr.transfer_encoding = Content_Transfer_Encoding::enc_base64;
+
+  message.addAttachment(att);
+
+  if (!smtp.connect(&config)){
+    return;
+  }
+
+  if (!MailClient.sendMail(&smtp, &message, true))
+    Serial.println("Error sending Email: " + smtp.errorReason());
+}
+
+void loop(){}
+
+void smtpCallback(SMTP_Status status){
+  Serial.println(status.info());
+  if (status.success()){
+    Serial.println("Gửi email thành công!");
+    smtp.sendingResult.clear();
+  }
+}

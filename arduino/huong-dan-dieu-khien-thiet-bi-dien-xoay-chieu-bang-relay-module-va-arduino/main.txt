@@ -1,0 +1,49 @@
+/*********
+  Hướng dẫn từ AIOT Learning Hub
+*********/
+
+// Chân Relay được điều khiển bởi D8. Sử dụng chân NO (Normally Open) và COM
+int relay = 8;
+volatile byte relayState = LOW;
+
+// Cảm biến PIR được kết nối với chân D2 để sử dụng ngắt (Interrupt)
+int PIRInterrupt = 2;
+
+// Biến quản lý thời gian
+long lastDebounceTime = 0;  
+long debounceDelay = 10000; // Thời gian đèn sáng: 10 giây
+
+void setup() {
+  // Cấu hình chân relay là đầu ra (OUTPUT)
+  pinMode(relay, OUTPUT);
+  digitalWrite(relay, HIGH); // Mặc định tắt rơ le (vì relay này hoạt động mức LOW)
+  
+  // Cấu hình cảm biến PIR là đầu vào (INPUT)
+  pinMode(PIRInterrupt, INPUT);
+  
+  // Thiết lập ngắt: Khi chân 2 chuyển từ LOW lên HIGH (RISING), hàm detectMotion sẽ được gọi
+  attachInterrupt(digitalPinToInterrupt(PIRInterrupt), detectMotion, RISING);
+  
+  // Giao tiếp Serial để theo dõi trạng thái
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Nếu đã quá 10 giây kể từ lần cuối phát hiện chuyển động và đèn đang bật
+  if((millis() - lastDebounceTime) > debounceDelay && relayState == HIGH){
+    digitalWrite(relay, HIGH); // Tắt rơ le
+    relayState = LOW;
+    Serial.println("OFF");
+  }
+  delay(50);
+}
+
+void detectMotion() {
+  Serial.println("Motion detected!");
+  if(relayState == LOW){
+    digitalWrite(relay, LOW); // Bật rơ le (mức thấp kích hoạt)
+  }
+  relayState = HIGH;  
+  Serial.println("ON");
+  lastDebounceTime = millis(); // Cập nhật lại thời điểm phát hiện chuyển động mới nhất
+}

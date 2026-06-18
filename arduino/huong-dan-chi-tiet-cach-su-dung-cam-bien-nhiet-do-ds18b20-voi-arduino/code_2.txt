@@ -1,0 +1,78 @@
+/*
+ * Hướng dẫn từ AIOT Learning Hub
+ */
+
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// Dây dữ liệu được cắm vào cổng 4 trên Arduino
+#define ONE_WIRE_BUS 4
+// Thiết lập instance oneWire để giao tiếp với bất kỳ thiết bị OneWire nào
+OneWire oneWire(ONE_WIRE_BUS);
+
+// Truyền tham chiếu oneWire cho Dallas Temperature. 
+DallasTemperature sensors(&oneWire);
+
+int numberOfDevices; // Số lượng thiết bị nhiệt độ tìm thấy
+
+DeviceAddress tempDeviceAddress; // Biến lưu trữ địa chỉ của thiết bị được tìm thấy
+
+void setup(void) {
+  // Bắt đầu cổng serial
+  Serial.begin(9600);
+  
+  // Khởi động thư viện
+  sensors.begin();
+  
+  // Đếm số lượng thiết bị có trên đường dây
+  numberOfDevices = sensors.getDeviceCount();
+  
+  Serial.print("Locating devices...");
+  Serial.print("Found ");
+  Serial.print(numberOfDevices, DEC);
+  Serial.println(" devices.");
+
+  // Lặp qua từng thiết bị để in ra địa chỉ định danh duy nhất
+  for(int i=0;i<numberOfDevices; i++) {
+    if(sensors.getAddress(tempDeviceAddress, i)) {
+      Serial.print("Found device ");
+      Serial.print(i, DEC);
+      Serial.print(" with address: ");
+      printAddress(tempDeviceAddress);
+      Serial.println();
+		} else {
+		  Serial.print("Found ghost device at ");
+		  Serial.print(i, DEC);
+		  Serial.print(" but could not detect address. Check power and cabling");
+		}
+  }
+}
+
+void loop(void) { 
+  sensors.requestTemperatures(); // Gửi lệnh lấy nhiệt độ
+  
+  // Lặp qua từng thiết bị để in ra dữ liệu nhiệt độ
+  for(int i=0;i<numberOfDevices; i++) {
+    if(sensors.getAddress(tempDeviceAddress, i)){
+		
+		Serial.print("Temperature for device: ");
+		Serial.println(i,DEC);
+
+    // Đọc dữ liệu theo địa chỉ thiết bị
+    float tempC = sensors.getTempC(tempDeviceAddress);
+    Serial.print("Temp C: ");
+    Serial.print(tempC);
+    Serial.print(" Temp F: ");
+    Serial.println(DallasTemperature::toFahrenheit(tempC)); 
+    } 	
+  }
+  delay(5000);
+}
+
+// Hàm hỗ trợ in địa chỉ thiết bị ra màn hình
+void printAddress(DeviceAddress deviceAddress) {
+  for (uint8_t i = 0; i < 8; i++) {
+    if (deviceAddress[i] < 16) Serial.print("0");
+      Serial.print(deviceAddress[i], HEX);
+  }
+}
